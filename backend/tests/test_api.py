@@ -89,3 +89,12 @@ def test_rephotograph_noise_is_not_growth(client):
     assert later["risk"]["level"] == "low"
     hist = client.get("/buildings/noise-check/locations/month/history").json()
     assert hist["trend"]["status"] == "stable"
+
+
+def test_parallel_reads_do_not_collide(client):
+    from concurrent.futures import ThreadPoolExecutor
+    _scan(client, [1.0], "2026-08-01T10:00:00Z", seed=31)
+    url = "/buildings/sai-niwas-b/locations/stair-left-wall/history"
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        codes = list(pool.map(lambda _: client.get(url).status_code, range(60)))
+    assert set(codes) == {200}

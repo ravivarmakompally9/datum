@@ -64,18 +64,25 @@ class Store:
         self.data_dir = Path(data_dir)
         self.files_dir = self.data_dir / "files"
         self.files_dir.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()  # one connection shared by worker threads: serialize every use
         self._db = sqlite3.connect(self.data_dir / "structscan.db", check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.executescript(SCHEMA)
 
+    def _all(self, sql: str, args: tuple | list = ()) -> list[dict]:
+        with self._lock:
+            return [dict(r) for r in self._db.execute(sql, args).fetchall()]
+
+    def _one(self, sql: str, args: tuple | list = ()) -> dict | None:
+        rows = self._all(sql, args)
+        return rows[0] if rows else None
+
     # buildings
     def get_building(self, building_id: str) -> dict | None:
-        row = self._db.execute("SELECT * FROM buildings WHERE id = ?", (building_id,)).fetchone()
-        return dict(row) if row else None
+        return self._one("SELECT * FROM buildings WHERE id = ?", (building_id,))
 
     def list_buildings(self) -> list[dict]:
-        return [dict(r) for r in self._db.execute("SELECT * FROM buildings ORDER BY created_at")]
+        return self._all("SELECT * FROM buildings ORDER BY created_at")
 
     def insert_building(self, b: dict) -> dict:
         b = {**b, "created_at": now_iso()}
@@ -105,15 +112,15 @@ class Store:
             self._db.commit()
 
     def get_scan(self, scan_id: str) -> dict | None:
-        row = self._db.execute("SELECT result_json FROM scans WHERE id = ?", (scan_id,)).fetchone()
+        row = self._one("SELECT result_json FROM scans WHERE id = ?", (scan_id,))
         return json.loads(row["result_json"]) if row else None
 
     def previous_scan(self, building_id: str, location_tag: str, before: str) -> dict | None:
-        row = self._db.execute(
+        row = self._one(
             "SELECT result_json FROM scans WHERE building_id = ? AND location_tag = ? AND captured_at < ? "
             "ORDER BY captured_at DESC LIMIT 1",
             (building_id, location_tag, before),
-        ).fetchone()
+        )
         return json.loads(row["result_json"]) if row else None
 
     def location_rows(self, building_id: str, location_tag: str | None = None) -> list[dict]:
@@ -123,7 +130,7 @@ class Store:
             sql += " AND location_tag = ?"
             args.append(location_tag)
         sql += " ORDER BY location_tag, captured_at"
-        return [dict(r) for r in self._db.execute(sql, args)]
+        return self._all(sql, args)
 
     def scan_dir(self, scan_id: str) -> Path:
         d = self.files_dir / "scans" / scan_id

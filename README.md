@@ -32,6 +32,7 @@ an engineer before the monsoon, not after.
 | Crack segmentation (classical, no model weights needed) behind a pluggable `Segmenter` interface | A learned crack model (U-Net on Crack500/DeepCrack) and SAM refinement behind the same interface |
 | Sub-pixel width (FWHM across the crack), chain-code length | Automatic matching of the same crack across scans (today: user-chosen location tag) |
 | Growth tracking and risk triage by location and building | AI agent that drafts the engineer's report and escalates to the ward office |
+| Mobile web app: priority queue with map, guided phone capture, measured result, crack history chart | Offline capture and Marathi/Hindi UI for society members |
 | REST API, SQLite store, printable marker, demo data, tests | Ward-level risk map; spalling, exposed rebar and seepage detection |
 
 ## Measurement accuracy
@@ -59,7 +60,6 @@ uv run python -m tools.seed_demo        # optional: 3 demo buildings with months
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
-- Test console (upload a photo, see the measurement): http://localhost:8000/
 - API docs: http://localhost:8000/docs
 - Printable marker: http://localhost:8000/markers/aruco.png (or [docs/images/marker-50mm.png](docs/images/marker-50mm.png)). Print at 100% and check that the black square measures 50 mm.
 
@@ -67,6 +67,16 @@ uv run uvicorn app.main:app --reload --port 8000
 curl -F image=@crack.jpg -F building_id=my-building -F location_tag=stair-left-wall \
   http://localhost:8000/scans
 ```
+
+Then the web app, in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev -- --hostname 0.0.0.0     # http://localhost:3000
+```
+
+To scan from a phone on the same Wi-Fi, open `http://<your-computer's-LAN-IP>:3000`. The phone talks only to the web app, which forwards API calls to the backend.
 
 Run the tests: `cd backend && uv run pytest`
 
