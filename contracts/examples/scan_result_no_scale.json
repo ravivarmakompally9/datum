@@ -1,9 +1,9 @@
 {
-  "id": "scn_6c572bb882",
+  "id": "scn_756fc40801",
   "building_id": "shanti-kunj",
   "location_tag": "lobby-wall",
-  "captured_at": "2026-12-09T15:27:40Z",
-  "created_at": "2026-12-09T15:27:40Z",
+  "captured_at": "2026-12-09T16:50:55Z",
+  "created_at": "2026-12-09T16:50:55Z",
   "scale": {
     "source": "none",
     "px_per_mm": null,
@@ -16,10 +16,10 @@
   "image": {
     "width": 2016,
     "height": 672,
-    "original_url": "/files/scans/scn_6c572bb882/original.jpg",
-    "rectified_url": "/files/scans/scn_6c572bb882/rectified.jpg",
-    "overlay_url": "/files/scans/scn_6c572bb882/overlay.jpg",
-    "mask_url": "/files/scans/scn_6c572bb882/mask.png"
+    "original_url": "/files/scans/scn_756fc40801/original.jpg",
+    "rectified_url": "/files/scans/scn_756fc40801/rectified.jpg",
+    "overlay_url": "/files/scans/scn_756fc40801/overlay.jpg",
+    "mask_url": "/files/scans/scn_756fc40801/mask.png"
   },
   "cracks": [
     {
@@ -29,7 +29,7 @@
       "length_mm": null,
       "width_max_px": 12.24,
       "width_median_px": 12.0,
-      "length_px": 475.9,
+      "length_px": 474.2,
       "below_resolution": false,
       "width_category": null,
       "category_label": null,
@@ -267,8 +267,8 @@
         285
       ],
       "widest_point": [
-        981.0,
-        373.0
+        1013.0,
+        360.0
       ]
     }
   ],
@@ -285,5 +285,5 @@
       "message": "No marker or coin found, so sizes are shown in pixels only. Place the printed marker next to the crack and scan again."
     }
   ],
-  "processing_ms": 80
+  "processing_ms": 82
 }

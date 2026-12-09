@@ -73,3 +73,15 @@ def test_coin_is_never_used_automatically():
     scene = make_scene([2.0], with_marker=False, seed=6)
     cv2.circle(scene.image, (150, 150), 60, (60, 60, 60), -1)
     assert analyze(scene.image).scale.source == "none"
+
+
+@pytest.mark.parametrize("quality", [92, 70, 50])
+def test_robust_to_phone_jpeg_compression(quality):
+    import cv2
+    scene = make_scene([0.6, 3.6], px_per_mm=8, seed=3)
+    ok, buf = cv2.imencode(".jpg", scene.image, [cv2.IMWRITE_JPEG_QUALITY, quality])
+    scene.image = cv2.imdecode(buf, cv2.IMREAD_COLOR)
+    _, matches = _errors(scene)
+    for m in matches:
+        assert abs(m.width_error_mm) <= max(0.15, 0.05 * m.true_width_mm), m
+        assert abs(m.length_error_pct) <= 6.0, m

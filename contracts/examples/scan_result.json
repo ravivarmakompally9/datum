@@ -1,9 +1,9 @@
 {
-  "id": "scn_0ea250c866",
+  "id": "scn_7be0f1cfe0",
   "building_id": "sai-niwas-b",
   "location_tag": "stair-left-wall",
   "captured_at": "2026-11-20T10:30:00Z",
-  "created_at": "2026-12-09T15:27:39Z",
+  "created_at": "2026-12-09T16:50:54Z",
   "scale": {
     "source": "aruco",
     "px_per_mm": 7.995,
@@ -33,24 +33,24 @@
   "image": {
     "width": 2016,
     "height": 673,
-    "original_url": "/files/scans/scn_0ea250c866/original.jpg",
-    "rectified_url": "/files/scans/scn_0ea250c866/rectified.jpg",
-    "overlay_url": "/files/scans/scn_0ea250c866/overlay.jpg",
-    "mask_url": "/files/scans/scn_0ea250c866/mask.png"
+    "original_url": "/files/scans/scn_7be0f1cfe0/original.jpg",
+    "rectified_url": "/files/scans/scn_7be0f1cfe0/rectified.jpg",
+    "overlay_url": "/files/scans/scn_7be0f1cfe0/overlay.jpg",
+    "mask_url": "/files/scans/scn_7be0f1cfe0/mask.png"
   },
   "cracks": [
     {
       "id": 1,
       "width_max_mm": 3.65,
       "width_median_mm": 3.62,
-      "length_mm": 65.22,
-      "width_max_px": 29.21,
+      "length_mm": 59.29,
+      "width_max_px": 29.18,
       "width_median_px": 28.93,
-      "length_px": 521.5,
+      "length_px": 474.1,
       "below_resolution": false,
       "width_category": 2,
       "category_label": "Slight",
-      "confidence": 0.99,
+      "confidence": 1.0,
       "polygon": [
         [
           759.0,
@@ -300,8 +300,8 @@
         78
       ],
       "widest_point": [
-        907.0,
-        316.0
+        1108.0,
+        351.0
       ]
     },
     {
@@ -525,10 +525,10 @@
   "summary": {
     "crack_count": 2,
     "max_width_mm": 3.65,
-    "total_length_mm": 123.9
+    "total_length_mm": 117.9
   },
   "growth": {
-    "previous_scan_id": "scn_ddaf065898",
+    "previous_scan_id": "scn_6b43e841a5",
     "previous_captured_at": "2026-10-20T10:30:00Z",
     "days_since_previous": 31.0,
     "previous_max_width_mm": 2.25,
@@ -549,5 +549,5 @@
     "disclaimer": "Automated triage from photo measurements, not a structural assessment. A licensed structural engineer must inspect before any decision about the building."
   },
   "warnings": [],
-  "processing_ms": 166
+  "processing_ms": 137
 }

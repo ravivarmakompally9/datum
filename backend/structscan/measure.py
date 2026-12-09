@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 import cv2
 import numpy as np
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import binary_fill_holes, map_coordinates
 from skimage.morphology import skeletonize
 
 MAX_SAMPLES_PER_CRACK = 400
@@ -47,6 +47,47 @@ def skeleton_length(skel: np.ndarray) -> float:
     corner_b = (s[1:, 1:] | s[:-1, :-1])
     diag = np.count_nonzero(diag_a & ~corner_a) + np.count_nonzero(diag_b & ~corner_b)
     return float(0.948 * ortho + 1.343 * diag)
+
+
+_OFFSETS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+
+
+def prune_spurs(skel: np.ndarray, max_spur_px: float, rounds: int = 3) -> np.ndarray:
+    """Remove short side branches (spurs) that ragged crack edges add to a skeleton.
+
+    A spur is a path from an endpoint to a junction shorter than ``max_spur_px``.
+    Paths that end at another endpoint (the crack itself) are never removed.
+    """
+    s = skel.astype(bool).copy()
+    h, w = s.shape
+    for _ in range(rounds):
+        padded = np.pad(s, 1).astype(np.uint8)
+        nb = sum(padded[1 + dy:h + 1 + dy, 1 + dx:w + 1 + dx] for dy, dx in _OFFSETS)
+        nb = np.where(s, nb, 0)
+        removed = False
+        for ey, ex in zip(*np.nonzero(nb == 1)):
+            path, prev, cur = [], None, (ey, ex)
+            while True:
+                path.append(cur)
+                if len(path) > max_spur_px:
+                    break
+                nxt = [(cur[0] + dy, cur[1] + dx) for dy, dx in _OFFSETS
+                       if 0 <= cur[0] + dy < h and 0 <= cur[1] + dx < w
+                       and s[cur[0] + dy, cur[1] + dx] and (cur[0] + dy, cur[1] + dx) != prev
+                       and (cur[0] + dy, cur[1] + dx) not in path]
+                if not nxt:
+                    path = []  # reached another endpoint: this is the crack, not a spur
+                    break
+                if any(nb[p] >= 3 for p in nxt) or len(nxt) > 1:
+                    if len(path) <= max_spur_px:
+                        for p in path:
+                            s[p] = False
+                        removed = True
+                    break
+                prev, cur = cur, nxt[0]
+        if not removed:
+            break
+    return s
 
 
 def _fwhm(profile: np.ndarray, ts: np.ndarray, core: float) -> tuple[float, float] | None:
@@ -92,9 +133,22 @@ def measure_crack(
     ``response`` is the full-image darkness map."""
     ox, oy = origin
     comp_u8 = component.astype(np.uint8)
-    skel = skeletonize(component)
-    length = skeleton_length(skel)
     dist = cv2.distanceTransform(comp_u8, cv2.DIST_L2, 5)
+    # Trace the centreline on a cleaned mask: holes create loops and ragged
+    # edges create branches, both of which inflate length.
+    shape = binary_fill_holes(component).astype(np.uint8) * 255
+    typical_half_width = float(np.median(dist[dist > 0])) if np.any(dist > 0) else 0.0
+    if typical_half_width >= 3:
+        k = int(min(9, 2 * int(typical_half_width) - 1)) | 1
+        shape = cv2.medianBlur(shape, k)
+    skel = skeletonize(shape > 0)
+    if not skel.any():
+        skel = skeletonize(component)
+    if skel.any():
+        # Ragged edges grow side branches about as long as the crack's half-width.
+        half_width = float(np.percentile(dist[skel], 90))
+        skel = prune_spurs(skel, max_spur_px=max(4.0, 2.0 * half_width))
+    length = skeleton_length(skel)
 
     sy, sx = np.nonzero(skel)
     order = np.arange(len(sx))

@@ -10,6 +10,7 @@ import io
 import os
 import secrets
 import time
+from pathlib import Path
 from typing import Annotated
 
 import cv2
@@ -17,7 +18,7 @@ import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 
@@ -124,6 +125,12 @@ def _ensure_building(building_id: str) -> dict:
 
 
 # ---------------------------------------------------------------- routes
+
+@app.get("/", include_in_schema=False)
+def test_console() -> FileResponse:
+    """Prototype test page (the full app lives in frontend/)."""
+    return FileResponse(Path(__file__).parent / "static" / "try.html")
+
 
 @app.get("/health")
 def health() -> dict:

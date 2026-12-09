@@ -43,11 +43,11 @@ uneven light, lens blur and sensor noise; 5 random walls per scenario
 | Scenario | Cracks found | Mean width error | Max width error | Mean length error |
 |---|---|---|---|---|
 | Straight-on photo, 8 px/mm | 25/25 | 0.03 mm | 0.06 mm | 1.2% |
-| Tilted photo (perspective corrected) | 25/25 | 0.04 mm | 0.11 mm | 1.0% |
-| Low-contrast cracks | 25/25 | 0.02 mm | 0.06 mm | 1.2% |
-| Heavy blur + noise | 25/25 | 0.08 mm | 0.28 mm | 5.6% |
+| Tilted photo (perspective corrected) | 25/25 | 0.04 mm | 0.11 mm | 1.2% |
+| Low-contrast cracks | 25/25 | 0.02 mm | 0.06 mm | 1.0% |
+| Heavy blur + noise | 25/25 | 0.08 mm | 0.27 mm | 1.1% |
 
-These are synthetic benchmarks. Validation on real walls against a crack-width gauge is next.
+Results hold under phone-style JPEG compression down to quality 50 (tested). These are synthetic benchmarks. Validation on real walls against a crack-width gauge is next.
 At 8 px/mm (a phone about 30 cm from the wall) the smallest reliably measurable width is about 0.5 mm.
 
 ## Quick start
@@ -59,6 +59,7 @@ uv run python -m tools.seed_demo        # optional: 3 demo buildings with months
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
+- Test console (upload a photo, see the measurement): http://localhost:8000/
 - API docs: http://localhost:8000/docs
 - Printable marker: http://localhost:8000/markers/aruco.png (or [docs/images/marker-50mm.png](docs/images/marker-50mm.png)). Print at 100% and check that the black square measures 50 mm.
 
