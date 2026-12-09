@@ -29,7 +29,7 @@ export function BuildingView({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div>
-      <BackLink href="/">All buildings</BackLink>
+      <BackLink href="/buildings">All buildings</BackLink>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="wide text-3xl font-bold tracking-tight sm:text-4xl">{b.name}</h1>

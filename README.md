@@ -32,7 +32,7 @@ an engineer before the monsoon, not after.
 | Crack segmentation (classical, no model weights needed) behind a pluggable `Segmenter` interface | A learned crack model (U-Net on Crack500/DeepCrack) and SAM refinement behind the same interface |
 | Sub-pixel width (FWHM across the crack), chain-code length | Automatic matching of the same crack across scans (today: user-chosen location tag) |
 | Growth tracking and risk triage by location and building | AI agent that drafts the engineer's report and escalates to the ward office |
-| Mobile web app: priority queue with map, guided phone capture, measured result, crack history chart | Offline capture and Marathi/Hindi UI for society members |
+| Mobile web app: guided phone capture, measured result, crack history chart, priority list | Offline capture and Marathi/Hindi UI for society members |
 | REST API, SQLite store, printable marker, demo data, tests | Ward-level risk map; spalling, exposed rebar and seepage detection |
 
 ## Measurement accuracy

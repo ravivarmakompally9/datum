@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api, historyPath, type Building, type LocationHistory, type LocationSummary } from "@/lib/api";
@@ -8,11 +7,6 @@ import { mm, placeName, riskRank, RISK_ACTION, trendText } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
 import { Sparkline } from "./sparkline";
 import { ErrorNote, Loading, RiskTag } from "./ui";
-
-const BuildingsMap = dynamic(() => import("./buildings-map"), {
-  ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-slab" />,
-});
 
 type Histories = Record<string, LocationHistory>;
 const key = (b: string, t: string) => `${b}/${t}`;
@@ -40,7 +34,7 @@ export function BuildingQueue() {
   const widening = ranked.reduce((n, b) => n + b.locations.filter((l) => l.trend_status === "growing").length, 0);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-start">
+    <div className="mx-auto max-w-3xl">
       <div>
         <h1 className="wide text-3xl font-bold tracking-tight sm:text-4xl">Who needs an engineer first</h1>
         <p className="mt-2 max-w-prose text-steel">
@@ -64,12 +58,6 @@ export function BuildingQueue() {
         )}
       </div>
 
-      <aside className="lg:sticky lg:top-6">
-        <div className="h-72 overflow-hidden rounded-xl bg-paper shadow-[0_1px_0_var(--hairline)] lg:h-[460px]">
-          <BuildingsMap buildings={ranked} />
-        </div>
-        <p className="mt-2 text-xs text-steel">Tap a building on the map to open it. Larger dots need an engineer now.</p>
-      </aside>
     </div>
   );
 }

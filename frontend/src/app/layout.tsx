@@ -32,7 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <span className="wide text-lg font-semibold tracking-tight">StructScan</span>
             </Link>
             <nav className="flex items-center gap-1 text-sm">
-              <Link href="/" className="hidden rounded-md px-3 py-2 text-paper/80 sm:block hover:bg-white/10 hover:text-paper">
+              <Link href="/buildings" className="rounded-md px-3 py-2 text-paper/80 hover:bg-white/10 hover:text-paper">
                 Buildings
               </Link>
               <Link href="/scan" className="whitespace-nowrap rounded-md bg-paper px-3 py-2 font-semibold text-graphite hover:bg-slab">

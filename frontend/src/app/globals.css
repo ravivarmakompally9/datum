@@ -67,12 +67,3 @@ body {
   }
 }
 
-/* Quiet the basemap so risk dots are the only colour on the map. */
-.map-tiles {
-  filter: grayscale(0.9) contrast(0.9) brightness(1.05);
-}
-
-.leaflet-container {
-  font-family: inherit;
-  background: var(--slab);
-}
