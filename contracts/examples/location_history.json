@@ -1,0 +1,50 @@
+{
+  "building_id": "sai-niwas-b",
+  "location_tag": "stair-left-wall",
+  "points": [
+    {
+      "scan_id": "scn_97c1808622",
+      "captured_at": "2026-08-20T10:30:00Z",
+      "max_width_mm": 0.84,
+      "total_length_mm": 61.5,
+      "crack_count": 1,
+      "risk_level": "low",
+      "overlay_url": "/files/scans/scn_97c1808622/overlay.jpg"
+    },
+    {
+      "scan_id": "scn_475e95697b",
+      "captured_at": "2026-09-20T10:30:00Z",
+      "max_width_mm": 1.33,
+      "total_length_mm": 59.3,
+      "crack_count": 1,
+      "risk_level": "high",
+      "overlay_url": "/files/scans/scn_475e95697b/overlay.jpg"
+    },
+    {
+      "scan_id": "scn_81f6a69e18",
+      "captured_at": "2026-10-20T10:30:00Z",
+      "max_width_mm": 2.25,
+      "total_length_mm": 59.8,
+      "crack_count": 1,
+      "risk_level": "high",
+      "overlay_url": "/files/scans/scn_81f6a69e18/overlay.jpg"
+    },
+    {
+      "scan_id": "scn_e5ab8a4ec6",
+      "captured_at": "2026-11-20T10:30:00Z",
+      "max_width_mm": 3.65,
+      "total_length_mm": 123.9,
+      "crack_count": 2,
+      "risk_level": "critical",
+      "overlay_url": "/files/scans/scn_e5ab8a4ec6/overlay.jpg"
+    }
+  ],
+  "trend": {
+    "status": "growing",
+    "first_max_width_mm": 0.84,
+    "latest_max_width_mm": 3.65,
+    "change_mm": 2.81,
+    "rate_mm_per_30d": 0.92,
+    "days_covered": 92.0
+  }
+}

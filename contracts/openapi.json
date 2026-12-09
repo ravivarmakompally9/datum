@@ -1,0 +1,1534 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "StructScan AI API",
+    "description": "Measure cracks in millimetres from a phone photo, track them over time and triage building risk. Put the printed ArUco marker (GET /markers/aruco.png) next to the crack for mm accuracy.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/buildings": {
+      "get": {
+        "summary": "List Buildings",
+        "operationId": "list_buildings_buildings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Building"
+                  },
+                  "type": "array",
+                  "title": "Response List Buildings Buildings Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Building",
+        "operationId": "create_building_buildings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Building"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/buildings/{building_id}": {
+      "get": {
+        "summary": "Get Building",
+        "operationId": "get_building_buildings__building_id__get",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Building Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Building"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/buildings/{building_id}/locations/{location_tag}/history": {
+      "get": {
+        "summary": "Location History",
+        "operationId": "location_history_buildings__building_id__locations__location_tag__history_get",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Building Id"
+            }
+          },
+          {
+            "name": "location_tag",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Location Tag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationHistory"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/scans": {
+      "post": {
+        "summary": "Create Scan",
+        "operationId": "create_scan_scans_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_scan_scans_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/scans/{scan_id}": {
+      "get": {
+        "summary": "Get Scan",
+        "operationId": "get_scan_scans__scan_id__get",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/markers/aruco.png": {
+      "get": {
+        "summary": "Printable Marker",
+        "description": "A printable marker. Print at 100% scale and check the black square measures ``size_mm``.",
+        "operationId": "printable_marker_markers_aruco_png_get",
+        "parameters": [
+          {
+            "name": "size_mm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 200,
+              "exclusiveMinimum": 10,
+              "default": 50.0,
+              "title": "Size Mm"
+            }
+          },
+          {
+            "name": "dpi",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 600,
+              "minimum": 150,
+              "default": 300,
+              "title": "Dpi"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiWarning": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "NO_SCALE_REFERENCE"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiWarning"
+      },
+      "Body_create_scan_scans_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image",
+            "description": "JPEG/PNG photo of the crack, ideally with the printed marker beside it."
+          },
+          "building_id": {
+            "type": "string",
+            "title": "Building Id",
+            "description": "Building slug. Created automatically if new."
+          },
+          "location_tag": {
+            "type": "string",
+            "title": "Location Tag",
+            "description": "Where on the building, e.g. 'stair-left-wall'. Same tag = same crack over time."
+          },
+          "marker_size_mm": {
+            "type": "number",
+            "exclusiveMaximum": 500.0,
+            "exclusiveMinimum": 5.0,
+            "title": "Marker Size Mm",
+            "default": 50.0
+          },
+          "coin_diameter_mm": {
+            "type": "number",
+            "exclusiveMaximum": 100.0,
+            "exclusiveMinimum": 5.0,
+            "title": "Coin Diameter Mm",
+            "default": 27.0
+          },
+          "scale_mode": {
+            "type": "string",
+            "pattern": "^(auto|aruco|coin|none)$",
+            "title": "Scale Mode",
+            "default": "auto"
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At",
+            "description": "ISO 8601 time the photo was taken. Defaults to now."
+          }
+        },
+        "type": "object",
+        "required": [
+          "image",
+          "building_id",
+          "location_tag"
+        ],
+        "title": "Body_create_scan_scans_post"
+      },
+      "Building": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Sai Niwas CHS, Wing B"
+            ]
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward",
+            "examples": [
+              "L Ward"
+            ]
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "year_built": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Built"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "scan_count": {
+            "type": "integer",
+            "title": "Scan Count"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level",
+            "description": "Worst latest risk across its locations."
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/LocationSummary"
+            },
+            "type": "array",
+            "title": "Locations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "scan_count",
+          "risk_level",
+          "locations"
+        ],
+        "title": "Building"
+      },
+      "BuildingIn": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Optional slug; generated if omitted.",
+            "examples": [
+              "kurla-sai-niwas"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Sai Niwas CHS, Wing B"
+            ]
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward",
+            "examples": [
+              "L Ward"
+            ]
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "year_built": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year Built"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "BuildingIn"
+      },
+      "CrackOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "1 = widest crack in this scan."
+          },
+          "width_max_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Max Mm",
+            "description": "Widest point (95th percentile of local widths)."
+          },
+          "width_median_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Median Mm"
+          },
+          "length_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Mm"
+          },
+          "width_max_px": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Max Px"
+          },
+          "width_median_px": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Median Px"
+          },
+          "length_px": {
+            "type": "number",
+            "title": "Length Px"
+          },
+          "below_resolution": {
+            "type": "boolean",
+            "title": "Below Resolution",
+            "description": "True when the crack is narrower than the photo can resolve."
+          },
+          "width_category": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Category",
+            "description": "Damage category 0-5 by width (BRE Digest 251)."
+          },
+          "category_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Label"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "polygon": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Polygon",
+            "description": "Crack outline [[x, y], ...] in rectified px."
+          },
+          "bbox": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Bbox",
+            "description": "[x, y, width, height] in rectified px."
+          },
+          "widest_point": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widest Point",
+            "description": "[x, y] where the max width was measured."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "width_max_mm",
+          "width_median_mm",
+          "length_mm",
+          "width_max_px",
+          "width_median_px",
+          "length_px",
+          "below_resolution",
+          "width_category",
+          "category_label",
+          "confidence",
+          "polygon",
+          "bbox",
+          "widest_point"
+        ],
+        "title": "CrackOut"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "Growth": {
+        "properties": {
+          "previous_scan_id": {
+            "type": "string",
+            "title": "Previous Scan Id"
+          },
+          "previous_captured_at": {
+            "type": "string",
+            "title": "Previous Captured At"
+          },
+          "days_since_previous": {
+            "type": "number",
+            "title": "Days Since Previous"
+          },
+          "previous_max_width_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Max Width Mm"
+          },
+          "max_width_change_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Width Change Mm"
+          },
+          "rate_mm_per_30d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Mm Per 30D"
+          }
+        },
+        "type": "object",
+        "required": [
+          "previous_scan_id",
+          "previous_captured_at",
+          "days_since_previous",
+          "previous_max_width_mm",
+          "max_width_change_mm",
+          "rate_mm_per_30d"
+        ],
+        "title": "Growth"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryPoint": {
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "title": "Scan Id"
+          },
+          "captured_at": {
+            "type": "string",
+            "title": "Captured At"
+          },
+          "max_width_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Width Mm"
+          },
+          "total_length_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Length Mm"
+          },
+          "crack_count": {
+            "type": "integer",
+            "title": "Crack Count"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          },
+          "overlay_url": {
+            "type": "string",
+            "title": "Overlay Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scan_id",
+          "captured_at",
+          "max_width_mm",
+          "total_length_mm",
+          "crack_count",
+          "risk_level",
+          "overlay_url"
+        ],
+        "title": "HistoryPoint"
+      },
+      "ImageUrls": {
+        "properties": {
+          "width": {
+            "type": "integer",
+            "title": "Width",
+            "description": "Rectified image width in px."
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "original_url": {
+            "type": "string",
+            "title": "Original Url"
+          },
+          "rectified_url": {
+            "type": "string",
+            "title": "Rectified Url",
+            "description": "Perspective-corrected photo. All coordinates refer to this image."
+          },
+          "overlay_url": {
+            "type": "string",
+            "title": "Overlay Url",
+            "description": "Rectified photo with cracks drawn and labelled (ready to display)."
+          },
+          "mask_url": {
+            "type": "string",
+            "title": "Mask Url",
+            "description": "Binary PNG, white = crack pixels."
+          }
+        },
+        "type": "object",
+        "required": [
+          "width",
+          "height",
+          "original_url",
+          "rectified_url",
+          "overlay_url",
+          "mask_url"
+        ],
+        "title": "ImageUrls"
+      },
+      "LocationHistory": {
+        "properties": {
+          "building_id": {
+            "type": "string",
+            "title": "Building Id"
+          },
+          "location_tag": {
+            "type": "string",
+            "title": "Location Tag"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryPoint"
+            },
+            "type": "array",
+            "title": "Points",
+            "description": "Oldest first."
+          },
+          "trend": {
+            "$ref": "#/components/schemas/Trend"
+          }
+        },
+        "type": "object",
+        "required": [
+          "building_id",
+          "location_tag",
+          "points",
+          "trend"
+        ],
+        "title": "LocationHistory"
+      },
+      "LocationSummary": {
+        "properties": {
+          "location_tag": {
+            "type": "string",
+            "title": "Location Tag"
+          },
+          "scan_count": {
+            "type": "integer",
+            "title": "Scan Count"
+          },
+          "latest_scan_id": {
+            "type": "string",
+            "title": "Latest Scan Id"
+          },
+          "latest_captured_at": {
+            "type": "string",
+            "title": "Latest Captured At"
+          },
+          "latest_max_width_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Max Width Mm"
+          },
+          "latest_risk_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "critical"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Risk Level"
+          },
+          "trend_status": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "growing",
+              "insufficient_data"
+            ],
+            "title": "Trend Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "location_tag",
+          "scan_count",
+          "latest_scan_id",
+          "latest_captured_at",
+          "latest_max_width_mm",
+          "latest_risk_level",
+          "trend_status"
+        ],
+        "title": "LocationSummary"
+      },
+      "RiskOut": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Level"
+          },
+          "width_category": {
+            "type": "integer",
+            "title": "Width Category"
+          },
+          "category_label": {
+            "type": "string",
+            "title": "Category Label"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "width_category",
+          "category_label",
+          "reasons",
+          "disclaimer"
+        ],
+        "title": "RiskOut"
+      },
+      "ScaleInfo": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "aruco",
+              "coin",
+              "none"
+            ],
+            "title": "Source",
+            "description": "What gave the mm scale. 'none' means no mm values are reported."
+          },
+          "px_per_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Px Per Mm",
+            "description": "Pixels per millimetre in the rectified image."
+          },
+          "reference_size_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Size Mm",
+            "description": "Marker side or coin diameter used."
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "perspective_corrected": {
+            "type": "boolean",
+            "title": "Perspective Corrected"
+          },
+          "resolution_limit_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Limit Mm",
+            "description": "Smallest crack width this photo can measure reliably. Narrower cracks are flagged."
+          },
+          "reference_polygon": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Polygon",
+            "description": "Outline of the marker/coin, rectified px."
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "px_per_mm",
+          "reference_size_mm",
+          "confidence",
+          "perspective_corrected",
+          "resolution_limit_mm",
+          "reference_polygon"
+        ],
+        "title": "ScaleInfo"
+      },
+      "ScanResult": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "scn_3f9a1c2b7d"
+            ]
+          },
+          "building_id": {
+            "type": "string",
+            "title": "Building Id"
+          },
+          "location_tag": {
+            "type": "string",
+            "title": "Location Tag",
+            "description": "Where on the building, chosen by the user, e.g. 'stair-left-wall'."
+          },
+          "captured_at": {
+            "type": "string",
+            "title": "Captured At"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/ScaleInfo"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ImageUrls"
+          },
+          "cracks": {
+            "items": {
+              "$ref": "#/components/schemas/CrackOut"
+            },
+            "type": "array",
+            "title": "Cracks"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "growth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Growth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Change since the previous scan at the same building + location."
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when there is no mm scale or no crack found."
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ApiWarning"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "processing_ms": {
+            "type": "integer",
+            "title": "Processing Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "building_id",
+          "location_tag",
+          "captured_at",
+          "created_at",
+          "scale",
+          "image",
+          "cracks",
+          "summary",
+          "growth",
+          "risk",
+          "warnings",
+          "processing_ms"
+        ],
+        "title": "ScanResult"
+      },
+      "Summary": {
+        "properties": {
+          "crack_count": {
+            "type": "integer",
+            "title": "Crack Count"
+          },
+          "max_width_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Width Mm"
+          },
+          "total_length_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Length Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "crack_count",
+          "max_width_mm",
+          "total_length_mm"
+        ],
+        "title": "Summary"
+      },
+      "Trend": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "growing",
+              "insufficient_data"
+            ],
+            "title": "Status"
+          },
+          "first_max_width_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Max Width Mm"
+          },
+          "latest_max_width_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Max Width Mm"
+          },
+          "change_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Mm"
+          },
+          "rate_mm_per_30d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Mm Per 30D"
+          },
+          "days_covered": {
+            "type": "number",
+            "title": "Days Covered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "first_max_width_mm",
+          "latest_max_width_mm",
+          "change_mm",
+          "rate_mm_per_30d",
+          "days_covered"
+        ],
+        "title": "Trend"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

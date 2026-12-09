@@ -1,0 +1,106 @@
+# StructScan AI
+
+**A phone-camera early warning for buildings at risk of collapse.**
+Photograph a crack next to a printed marker, get its width in millimetres, rescan
+every month, and see which cracks are *growing*: the signal that a building needs
+an engineer before the monsoon, not after.
+
+> NovaStark Hacks 2026 · Sustainability & CleanTech (Smart Cities) track
+
+![Tilted phone photo in, perspective-corrected measurement out](docs/images/demo-overlay.jpg)
+
+## The problem
+
+- India records about **1,500 deaths a year from structure collapses**. NCRB counted 1,525 in 2024; 988 of them were in residential buildings.
+- Mumbai declared **134 buildings "most dangerous" (C1)** before the 2025 monsoon. **77 were still occupied.**
+- Structural audits are infrequent and subjective. The Kurla building that collapsed in 2022 (19 deaths) had been declared dilapidated in 2013, yet a later private audit called it "repairable".
+- Between audits nobody measures anything. **A crack that is widening matters far more than one that is merely there**, and today nobody tracks that.
+
+## What StructScan does
+
+1. **Measures**: segments each crack and measures its width and length in **millimetres**, using a printed ArUco marker for scale.
+2. **Corrects perspective**: the marker's corners give a homography, so a phone held at an angle still measures correctly.
+3. **Tracks over time**: scans are grouped by building and location (for example "stair-left-wall"); each new scan reports the change since the last one in mm per 30 days.
+4. **Triages risk**: combines the width category (BRE Digest 251 crack-damage scale, 0–5) with the growth rate. A small crack that is widening fast ranks above a large one that is stable.
+5. **Is honest about its limits**: no marker means no mm values; cracks thinner than the photo can resolve are flagged; every result says it is triage, not a structural assessment.
+
+## Status: what is built vs. the roadmap
+
+| Built and tested (Round 1) | Roadmap (Grand Finale and beyond) |
+|---|---|
+| Marker detection with perspective rectification, plus a coin fallback | 3D reconstruction from a short video (VGGT / MASt3R) to measure on a point cloud |
+| Crack segmentation (classical, no model weights needed) behind a pluggable `Segmenter` interface | A learned crack model (U-Net on Crack500/DeepCrack) and SAM refinement behind the same interface |
+| Sub-pixel width (FWHM across the crack), chain-code length | Automatic matching of the same crack across scans (today: user-chosen location tag) |
+| Growth tracking and risk triage by location and building | AI agent that drafts the engineer's report and escalates to the ward office |
+| REST API, SQLite store, printable marker, demo data, tests | Ward-level risk map; spalling, exposed rebar and seepage detection |
+
+## Measurement accuracy
+
+Synthetic walls with cracks of exactly known width (0.5–8 mm, anti-aliased), concrete texture,
+uneven light, lens blur and sensor noise; 5 random walls per scenario
+(`uv run python -m tools.accuracy_report`):
+
+| Scenario | Cracks found | Mean width error | Max width error | Mean length error |
+|---|---|---|---|---|
+| Straight-on photo, 8 px/mm | 25/25 | 0.03 mm | 0.06 mm | 1.2% |
+| Tilted photo (perspective corrected) | 25/25 | 0.04 mm | 0.11 mm | 1.0% |
+| Low-contrast cracks | 25/25 | 0.02 mm | 0.06 mm | 1.2% |
+| Heavy blur + noise | 25/25 | 0.08 mm | 0.28 mm | 5.6% |
+
+These are synthetic benchmarks. Validation on real walls against a crack-width gauge is next.
+At 8 px/mm (a phone about 30 cm from the wall) the smallest reliably measurable width is about 0.5 mm.
+
+## Quick start
+
+```bash
+cd backend
+uv sync
+uv run python -m tools.seed_demo        # optional: 3 demo buildings with months of scans
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+- API docs: http://localhost:8000/docs
+- Printable marker: http://localhost:8000/markers/aruco.png (or [docs/images/marker-50mm.png](docs/images/marker-50mm.png)). Print at 100% and check that the black square measures 50 mm.
+
+```bash
+curl -F image=@crack.jpg -F building_id=my-building -F location_tag=stair-left-wall \
+  http://localhost:8000/scans
+```
+
+Run the tests: `cd backend && uv run pytest`
+
+## API
+
+The contract lives in [`contracts/openapi.json`](contracts/openapi.json), generated from the code, with real
+example responses in [`contracts/examples/`](contracts/examples/).
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/scans` | Upload a photo (multipart) and get cracks, mm measurements, growth and risk |
+| `GET` | `/scans/{id}` | A stored scan |
+| `GET` | `/buildings` | All buildings with their worst current risk and locations |
+| `POST` | `/buildings` | Register a building (name, ward, lat/lng, year built) |
+| `GET` | `/buildings/{id}` | One building |
+| `GET` | `/buildings/{id}/locations/{tag}/history` | The crack-width time series and its trend |
+| `GET` | `/markers/aruco.png` | Printable scale marker |
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md).
+
+```
+structscan-ai/
+├── backend/
+│   ├── structscan/     # measurement core: scale.py, segment.py, measure.py, risk.py, pipeline.py
+│   ├── app/            # FastAPI app, schemas (the contract), SQLite store
+│   ├── tests/          # synthetic-wall generator, accuracy and API tests
+│   └── tools/          # accuracy report, demo seeding, contract export
+├── frontend/           # Next.js mobile web app
+├── contracts/          # openapi.json + example responses (shared by backend and frontend)
+└── docs/
+```
+
+## Safety note
+
+StructScan is a triage and early-warning tool. It decides which buildings an engineer should
+see first. It does not replace inspection by a licensed structural engineer.

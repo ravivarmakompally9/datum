@@ -1,0 +1,107 @@
+"""Crack segmentation.
+
+Segmenters are pluggable. ``ClassicalSegmenter`` needs no model weights and is
+the default: a crack is a thin, elongated region darker than the wall around
+it. A learned segmenter (a crack U-Net trained on Crack500/DeepCrack, or SAM
+prompted with "crack") can replace it later by implementing ``Segmenter``.
+
+Every segmenter also returns a ``response`` image (how much darker each pixel
+is than its local background). Width measurement reads intensity profiles
+from it, so measurement accuracy does not depend on how tight the mask is.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Protocol
+
+import cv2
+import numpy as np
+from skimage.filters import apply_hysteresis_threshold
+
+
+@dataclass
+class Segmentation:
+    labels: np.ndarray  # int32, 0 = background, 1..n = crack id
+    count: int
+    response: np.ndarray  # float32 local darkness
+    noise: float  # robust noise level of ``response``
+    threshold: float
+
+
+class Segmenter(Protocol):
+    def segment(
+        self, gray: np.ndarray, exclusion: np.ndarray, px_per_mm: float | None
+    ) -> Segmentation: ...
+
+
+def local_darkness(gray: np.ndarray, kernel_px: int) -> np.ndarray:
+    """Background minus image: positive where a pixel is darker than its surroundings.
+
+    The background is a morphological closing, which erases dark features
+    narrower than the kernel while keeping bright regions their true size.
+    """
+    smooth = cv2.GaussianBlur(gray, (0, 0), 0.8).astype(np.float32)
+    k = max(3, kernel_px | 1)
+    # OpenCV's rectangular morphology is separable and fast even for large
+    # kernels; staying at full resolution avoids bright halos around paper/marker.
+    background = cv2.morphologyEx(smooth, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (k, k)))
+    return background - smooth
+
+
+class ClassicalSegmenter:
+    def __init__(
+        self,
+        max_crack_width_mm: float = 25.0,
+        min_length_mm: float = 8.0,
+        min_elongation: float = 4.0,
+    ):
+        self.max_crack_width_mm = max_crack_width_mm
+        self.min_length_mm = min_length_mm
+        self.min_elongation = min_elongation
+
+    def segment(self, gray: np.ndarray, exclusion: np.ndarray, px_per_mm: float | None) -> Segmentation:
+        h, w = gray.shape
+        if px_per_mm:
+            kernel = int(2.5 * self.max_crack_width_mm * px_per_mm) | 1
+            min_len_px = self.min_length_mm * px_per_mm
+        else:
+            kernel = (max(h, w) // 25) | 1
+            min_len_px = max(h, w) / 30
+        kernel = int(np.clip(kernel, 15, max(h, w) // 3 | 1))
+
+        response = local_darkness(gray, kernel)
+        valid = exclusion == 0
+        values = response[valid] if valid.any() else response.ravel()
+        med = float(np.median(values))
+        noise = float(1.4826 * np.median(np.abs(values - med))) + 1e-3
+        high = max(med + 6.0 * noise, 10.0)
+        low = max(med + 3.0 * noise, 5.0)
+
+        mask = apply_hysteresis_threshold(response, low, high) & valid
+        mask = cv2.morphologyEx(mask.astype(np.uint8) * 255, cv2.MORPH_CLOSE,
+                                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+
+        n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+        keep = np.zeros(n, np.int32)
+        next_id = 0
+        for i in range(1, n):
+            area = stats[i, cv2.CC_STAT_AREA]
+            if area < 15:
+                continue
+            x, y = stats[i, cv2.CC_STAT_LEFT], stats[i, cv2.CC_STAT_TOP]
+            bw, bh = stats[i, cv2.CC_STAT_WIDTH], stats[i, cv2.CC_STAT_HEIGHT]
+            if 1.5 * max(bw, bh) < min_len_px:  # cheap pre-filter; wiggly cracks are longer than their box
+                continue
+            ys, xs = np.nonzero(labels[y:y + bh, x:x + bw] == i)
+            pts = np.column_stack([xs, ys]).astype(np.float32)
+            (_, _), (rw, rh), _ = cv2.minAreaRect(pts)
+            long_side = max(rw, rh, 1.0)
+            elongation = long_side * long_side / area
+            if long_side < min_len_px or elongation < self.min_elongation:
+                continue
+            next_id += 1
+            keep[i] = next_id
+        labels = keep[labels]
+
+        return Segmentation(labels=labels, count=next_id, response=response, noise=noise, threshold=high)

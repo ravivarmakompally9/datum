@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "SCAN_NOT_FOUND",
+    "message": "No scan 'scn_doesnotexist'."
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "id": "scn_97c1808622",
+  "building_id": "sai-niwas-b",
+  "location_tag": "stair-left-wall",
+  "captured_at": "2026-08-20T10:30:00Z",
+  "created_at": "2026-12-09T12:30:40Z",
+  "scale": {
+    "source": "aruco",
+    "px_per_mm": 7.995,
+    "reference_size_mm": 50.0,
+    "confidence": 0.95,
+    "perspective_corrected": true,
+    "resolution_limit_mm": 0.5,
+    "reference_polygon": [
+      [
+        135.7,
+        135.6
+      ],
+      [
+        535.4,
+        135.6
+      ],
+      [
+        535.4,
+        535.4
+      ],
+      [
+        135.7,
+        535.4
+      ]
+    ]
+  },
+  "image": {
+    "width": 2017,
+    "height": 673,
+    "original_url": "/files/scans/scn_97c1808622/original.jpg",
+    "rectified_url": "/files/scans/scn_97c1808622/rectified.jpg",
+    "overlay_url": "/files/scans/scn_97c1808622/overlay.jpg",
+    "mask_url": "/files/scans/scn_97c1808622/mask.png"
+  },
+  "cracks": [
+    {
+      "id": 1,
+      "width_max_mm": 0.84,
+      "width_median_mm": 0.82,
+      "length_mm": 61.48,
+      "width_max_px": 6.75,
+      "width_median_px": 6.58,
+      "length_px": 491.5,
+      "below_resolution": false,
+      "width_category": 1,
+      "category_label": "Very slight",
+      "confidence": 1.0,
+      "polygon": [
+        [
+          1223.0,
+          226.0
+        ],
+        [
+          1213.0,
+          226.0
+        ],
+        [
+          1186.0,
+          240.0
+        ],
+        [
+          1154.0,
+          251.0
+        ],
+        [
+          1143.0,
+          259.0
+        ],
+        [
+          1135.0,
+          261.0
+        ],
+        [
+          1113.0,
+          273.0
+        ],
+        [
+          1091.0,
+          278.0
+        ],
+        [
+          1078.0,
+          284.0
+        ],
+        [
+          1062.0,
+          295.0
+        ],
+        [
+          1042.0,
+          313.0
+        ],
+        [
+          1012.0,
+          330.0
+        ],
+        [
+          986.0,
+          357.0
+        ],
+        [
+          953.0,
+          374.0
+        ],
+        [
+          936.0,
+          381.0
+        ],
+        [
+          906.0,
+          398.0
+        ],
+        [
+          888.0,
+          403.0
+        ],
+        [
+          853.0,
+          402.0
+        ],
+        [
+          822.0,
+          409.0
+        ],
+        [
+          810.0,
+          408.0
+        ],
+        [
+          809.0,
+          409.0
+        ],
+        [
+          811.0,
+          411.0
+        ],
+        [
+          809.0,
+          413.0
+        ],
+        [
+          790.0,
+          418.0
+        ],
+        [
+          786.0,
+          422.0
+        ],
+        [
+          786.0,
+          425.0
+        ],
+        [
+          789.0,
+          428.0
+        ],
+        [
+          792.0,
+          428.0
+        ],
+        [
+          798.0,
+          425.0
+        ],
+        [
+          813.0,
+          422.0
+        ],
+        [
+          820.0,
+          418.0
+        ],
+        [
+          833.0,
+          416.0
+        ],
+        [
+          836.0,
+          414.0
+        ],
+        [
+          849.0,
+          411.0
+        ],
+        [
+          885.0,
+          412.0
+        ],
+        [
+          897.0,
+          410.0
+        ],
+        [
+          911.0,
+          405.0
+        ],
+        [
+          952.0,
+          383.0
+        ],
+        [
+          957.0,
+          382.0
+        ],
+        [
+          973.0,
+          373.0
+        ],
+        [
+          978.0,
+          372.0
+        ],
+        [
+          994.0,
+          363.0
+        ],
+        [
+          1006.0,
+          348.0
+        ],
+        [
+          1018.0,
+          337.0
+        ],
+        [
+          1048.0,
+          319.0
+        ],
+        [
+          1066.0,
+          303.0
+        ],
+        [
+          1083.0,
+          291.0
+        ],
+        [
+          1089.0,
+          288.0
+        ],
+        [
+          1120.0,
+          279.0
+        ],
+        [
+          1139.0,
+          269.0
+        ],
+        [
+          1147.0,
+          267.0
+        ],
+        [
+          1158.0,
+          259.0
+        ],
+        [
+          1200.0,
+          243.0
+        ],
+        [
+          1221.0,
+          233.0
+        ],
+        [
+          1223.0,
+          231.0
+        ]
+      ],
+      "bbox": [
+        786,
+        225,
+        438,
+        204
+      ],
+      "widest_point": [
+        1143.0,
+        263.0
+      ]
+    }
+  ],
+  "summary": {
+    "crack_count": 1,
+    "max_width_mm": 0.84,
+    "total_length_mm": 61.5
+  },
+  "growth": null,
+  "risk": {
+    "level": "low",
+    "width_category": 1,
+    "category_label": "Very slight",
+    "reasons": [
+      "Widest crack 0.84 mm: category 1 (Very slight).",
+      "First scan at this location: rescan in 30 days to check for growth."
+    ],
+    "disclaimer": "Automated triage from photo measurements, not a structural assessment. A licensed structural engineer must inspect before any decision about the building."
+  },
+  "warnings": [],
+  "processing_ms": 111
+}

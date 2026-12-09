@@ -1,0 +1,289 @@
+{
+  "id": "scn_6ff9287311",
+  "building_id": "shanti-kunj",
+  "location_tag": "lobby-wall",
+  "captured_at": "2026-12-09T12:30:42Z",
+  "created_at": "2026-12-09T12:30:42Z",
+  "scale": {
+    "source": "none",
+    "px_per_mm": null,
+    "reference_size_mm": null,
+    "confidence": 0.0,
+    "perspective_corrected": false,
+    "resolution_limit_mm": null,
+    "reference_polygon": null
+  },
+  "image": {
+    "width": 2016,
+    "height": 672,
+    "original_url": "/files/scans/scn_6ff9287311/original.jpg",
+    "rectified_url": "/files/scans/scn_6ff9287311/rectified.jpg",
+    "overlay_url": "/files/scans/scn_6ff9287311/overlay.jpg",
+    "mask_url": "/files/scans/scn_6ff9287311/mask.png"
+  },
+  "cracks": [
+    {
+      "id": 1,
+      "width_max_mm": null,
+      "width_median_mm": null,
+      "length_mm": null,
+      "width_max_px": 12.24,
+      "width_median_px": 12.0,
+      "length_px": 475.9,
+      "below_resolution": false,
+      "width_category": null,
+      "category_label": null,
+      "confidence": 1.0,
+      "polygon": [
+        [
+          1193.0,
+          181.0
+        ],
+        [
+          1189.0,
+          178.0
+        ],
+        [
+          1183.0,
+          179.0
+        ],
+        [
+          1161.0,
+          199.0
+        ],
+        [
+          1135.0,
+          227.0
+        ],
+        [
+          1109.0,
+          259.0
+        ],
+        [
+          1088.0,
+          279.0
+        ],
+        [
+          1078.0,
+          293.0
+        ],
+        [
+          1061.0,
+          308.0
+        ],
+        [
+          1056.0,
+          316.0
+        ],
+        [
+          1043.0,
+          329.0
+        ],
+        [
+          1022.0,
+          346.0
+        ],
+        [
+          1018.0,
+          351.0
+        ],
+        [
+          1009.0,
+          354.0
+        ],
+        [
+          990.0,
+          364.0
+        ],
+        [
+          979.0,
+          366.0
+        ],
+        [
+          965.0,
+          371.0
+        ],
+        [
+          956.0,
+          372.0
+        ],
+        [
+          949.0,
+          375.0
+        ],
+        [
+          939.0,
+          374.0
+        ],
+        [
+          926.0,
+          379.0
+        ],
+        [
+          907.0,
+          383.0
+        ],
+        [
+          871.0,
+          402.0
+        ],
+        [
+          834.0,
+          433.0
+        ],
+        [
+          802.0,
+          449.0
+        ],
+        [
+          799.0,
+          454.0
+        ],
+        [
+          800.0,
+          458.0
+        ],
+        [
+          803.0,
+          461.0
+        ],
+        [
+          808.0,
+          462.0
+        ],
+        [
+          841.0,
+          445.0
+        ],
+        [
+          865.0,
+          427.0
+        ],
+        [
+          878.0,
+          414.0
+        ],
+        [
+          889.0,
+          408.0
+        ],
+        [
+          896.0,
+          406.0
+        ],
+        [
+          915.0,
+          395.0
+        ],
+        [
+          922.0,
+          395.0
+        ],
+        [
+          936.0,
+          390.0
+        ],
+        [
+          953.0,
+          389.0
+        ],
+        [
+          967.0,
+          384.0
+        ],
+        [
+          993.0,
+          378.0
+        ],
+        [
+          1026.0,
+          363.0
+        ],
+        [
+          1036.0,
+          353.0
+        ],
+        [
+          1042.0,
+          350.0
+        ],
+        [
+          1067.0,
+          325.0
+        ],
+        [
+          1074.0,
+          315.0
+        ],
+        [
+          1086.0,
+          305.0
+        ],
+        [
+          1094.0,
+          296.0
+        ],
+        [
+          1100.0,
+          287.0
+        ],
+        [
+          1113.0,
+          276.0
+        ],
+        [
+          1138.0,
+          245.0
+        ],
+        [
+          1146.0,
+          237.0
+        ],
+        [
+          1149.0,
+          236.0
+        ],
+        [
+          1149.0,
+          234.0
+        ],
+        [
+          1170.0,
+          210.0
+        ],
+        [
+          1178.0,
+          205.0
+        ],
+        [
+          1193.0,
+          189.0
+        ]
+      ],
+      "bbox": [
+        799,
+        178,
+        396,
+        285
+      ],
+      "widest_point": [
+        981.0,
+        373.0
+      ]
+    }
+  ],
+  "summary": {
+    "crack_count": 1,
+    "max_width_mm": null,
+    "total_length_mm": null
+  },
+  "growth": null,
+  "risk": null,
+  "warnings": [
+    {
+      "code": "NO_SCALE_REFERENCE",
+      "message": "No marker or coin found, so sizes are shown in pixels only. Place the printed marker next to the crack and scan again."
+    }
+  ],
+  "processing_ms": 86
+}
