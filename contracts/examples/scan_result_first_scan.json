@@ -1,9 +1,9 @@
 {
-  "id": "scn_97c1808622",
+  "id": "scn_2e42885113",
   "building_id": "sai-niwas-b",
   "location_tag": "stair-left-wall",
   "captured_at": "2026-08-20T10:30:00Z",
-  "created_at": "2026-12-09T12:30:40Z",
+  "created_at": "2026-12-09T15:27:38Z",
   "scale": {
     "source": "aruco",
     "px_per_mm": 7.995,
@@ -33,10 +33,10 @@
   "image": {
     "width": 2017,
     "height": 673,
-    "original_url": "/files/scans/scn_97c1808622/original.jpg",
-    "rectified_url": "/files/scans/scn_97c1808622/rectified.jpg",
-    "overlay_url": "/files/scans/scn_97c1808622/overlay.jpg",
-    "mask_url": "/files/scans/scn_97c1808622/mask.png"
+    "original_url": "/files/scans/scn_2e42885113/original.jpg",
+    "rectified_url": "/files/scans/scn_2e42885113/rectified.jpg",
+    "overlay_url": "/files/scans/scn_2e42885113/overlay.jpg",
+    "mask_url": "/files/scans/scn_2e42885113/mask.png"
   },
   "cracks": [
     {
@@ -302,5 +302,5 @@
     "disclaimer": "Automated triage from photo measurements, not a structural assessment. A licensed structural engineer must inspect before any decision about the building."
   },
   "warnings": [],
-  "processing_ms": 111
+  "processing_ms": 120
 }

@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 
 from structscan import analyze, load_image
-from structscan.risk import ACTIVE_GROWTH_MM_PER_30D, LEVELS, assess, width_category
+from structscan.risk import ACTIVE_GROWTH_MM_PER_30D, LEVELS, MIN_CHANGE_MM, assess, growth_significance, width_category
 from structscan.scale import ARUCO_DICT_ID, DEFAULT_COIN_MM, DEFAULT_MARKER_MM
 
 from .schemas import (
@@ -82,15 +82,18 @@ def _trend(points: list[dict]) -> dict:
     if len(measured) < 2:
         latest = measured[-1]["max_width_mm"] if measured else None
         return {"status": "insufficient_data", "first_max_width_mm": latest, "latest_max_width_mm": latest,
-                "change_mm": None, "rate_mm_per_30d": None, "days_covered": 0.0}
+                "change_mm": None, "rate_mm_per_30d": None, "significant": False, "days_covered": 0.0}
     first, last = measured[0], measured[-1]
     days = (parse_iso(last["captured_at"]) - parse_iso(first["captured_at"])).total_seconds() / 86400
     change = round(last["max_width_mm"] - first["max_width_mm"], 2)
-    rate = round(change / days * 30, 2) if days >= 1 else None
-    status = "growing" if rate is not None and rate >= ACTIVE_GROWTH_MM_PER_30D else "stable"
+    rate, significant = growth_significance(change, days, MIN_CHANGE_MM)
+    if rate is None:
+        status = "insufficient_data"
+    else:
+        status = "growing" if significant and rate >= ACTIVE_GROWTH_MM_PER_30D else "stable"
     return {"status": status, "first_max_width_mm": first["max_width_mm"],
             "latest_max_width_mm": last["max_width_mm"], "change_mm": change,
-            "rate_mm_per_30d": rate, "days_covered": round(days, 1)}
+            "rate_mm_per_30d": rate, "significant": significant, "days_covered": round(days, 1)}
 
 
 def _building_out(b: dict) -> dict:
@@ -171,7 +174,7 @@ async def create_scan(
     location_tag: Annotated[str, Form(description="Where on the building, e.g. 'stair-left-wall'. Same tag = same crack over time.")],
     marker_size_mm: Annotated[float, Form(gt=5, lt=500)] = DEFAULT_MARKER_MM,
     coin_diameter_mm: Annotated[float, Form(gt=5, lt=100)] = DEFAULT_COIN_MM,
-    scale_mode: Annotated[str, Form(pattern="^(auto|aruco|coin|none)$")] = "auto",
+    scale_mode: Annotated[str, Form(pattern="^(auto|aruco|coin|none)$", description="auto = printed marker only; coin = the user placed a coin instead (approximate, no perspective correction).")] = "auto",
     captured_at: Annotated[str | None, Form(description="ISO 8601 time the photo was taken. Defaults to now.")] = None,
 ) -> dict:
     started = time.perf_counter()
@@ -234,14 +237,20 @@ async def create_scan(
         days = (parse_iso(captured) - parse_iso(prev["captured_at"])).total_seconds() / 86400
         prev_w = prev["summary"]["max_width_mm"]
         change = round(max_width - prev_w, 2) if max_width is not None and prev_w is not None else None
-        rate = round(change / days * 30, 2) if change is not None and days >= 1 else None
+        noise_floor = max(MIN_CHANGE_MM, a.resolution_limit_mm or 0.0,
+                          (prev.get("scale") or {}).get("resolution_limit_mm") or 0.0)
+        rate, significant = growth_significance(change, days, noise_floor)
         growth = {"previous_scan_id": prev["id"], "previous_captured_at": prev["captured_at"],
                   "days_since_previous": round(days, 1), "previous_max_width_mm": prev_w,
-                  "max_width_change_mm": change, "rate_mm_per_30d": rate}
+                  "max_width_change_mm": change, "rate_mm_per_30d": rate,
+                  "noise_floor_mm": round(noise_floor, 2), "significant": significant}
 
     risk = None
     if max_width is not None:
-        r = assess(max_width, growth["rate_mm_per_30d"] if growth else None)
+        effective_rate = None
+        if growth and growth["rate_mm_per_30d"] is not None:
+            effective_rate = growth["rate_mm_per_30d"] if growth["significant"] else 0.0
+        r = assess(max_width, effective_rate, has_previous=growth is not None)
         risk = {"level": r.level, "width_category": r.width_category, "category_label": r.category_label,
                 "reasons": r.reasons, "disclaimer": r.disclaimer}
 

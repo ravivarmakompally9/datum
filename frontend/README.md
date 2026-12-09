@@ -18,7 +18,7 @@ FastAPI backend in `../backend`. **The API contract is fixed**: build against
 - Types generated from the contract: `openapi-typescript ../contracts/openapi.json -o src/lib/api-types.ts`
 - Charts: Recharts. Map: Leaflet + react-leaflet with OpenStreetMap tiles (no API key).
 - `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`). Image URLs in responses (`overlay_url` etc.) are paths on the API: prefix them with this base.
-- `NEXT_PUBLIC_USE_MOCKS=true` serves every call from `contracts/examples/` (copy the files into `src/mocks/`), so the UI works with no backend. For mock image URLs, use placeholder images in `public/mock/`.
+- `NEXT_PUBLIC_USE_MOCKS=true` serves every call from `contracts/examples/` (copy the JSON into `src/mocks/`), so the UI works with no backend. The images those examples reference are real and live in `contracts/examples/files/`, at the same paths as the API's `/files/...`: copy that folder to `public/files/` and, in mock mode, use an empty API base so `/files/scans/...` resolves locally.
 
 ## Screens
 

@@ -66,3 +66,26 @@ def test_errors_use_error_envelope(client):
 def test_printable_marker(client):
     r = client.get("/markers/aruco.png?size_mm=50")
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+
+
+def _scan_at(client, location, widths, when, seed):
+    r = client.post("/scans", data={"building_id": "noise-check", "location_tag": location, "captured_at": when},
+                    files={"image": ("wall.jpg", _jpeg(widths, seed), "image/jpeg")})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def test_rephotograph_noise_is_not_growth(client):
+    # Same crack photographed twice two days apart: a small difference must not raise the alarm.
+    _scan_at(client, "two-days", [0.8], "2026-11-01T10:00:00Z", seed=21)
+    again = _scan_at(client, "two-days", [0.95], "2026-11-03T10:00:00Z", seed=22)
+    assert again["growth"]["rate_mm_per_30d"] is None and again["growth"]["significant"] is False
+    assert again["risk"]["level"] == "low"
+
+    # A month apart but within the noise floor: stable, not growing.
+    _scan_at(client, "month", [0.8], "2026-10-01T10:00:00Z", seed=23)
+    later = _scan_at(client, "month", [0.9], "2026-11-01T10:00:00Z", seed=24)
+    assert later["growth"]["significant"] is False
+    assert later["risk"]["level"] == "low"
+    hist = client.get("/buildings/noise-check/locations/month/history").json()
+    assert hist["trend"]["status"] == "stable"

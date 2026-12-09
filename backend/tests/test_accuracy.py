@@ -65,3 +65,11 @@ def test_blank_wall_has_no_cracks():
     scene = make_scene([], px_per_mm=8, seed=9)
     a = analyze(scene.image)
     assert a.cracks == []
+
+
+def test_coin_is_never_used_automatically():
+    # A round object without a marker must not produce millimetres unless the user chose coin mode.
+    import cv2
+    scene = make_scene([2.0], with_marker=False, seed=6)
+    cv2.circle(scene.image, (150, 150), 60, (60, 60, 60), -1)
+    assert analyze(scene.image).scale.source == "none"

@@ -1,13 +1,15 @@
 """Write contracts/openapi.json and contracts/examples/*.json from the real API.
 
 Run from backend/:  uv run python -m tools.export_contract
-Examples come from a throwaway database, so they are real responses.
+Examples come from a throwaway database, so they are real responses. The images they
+reference are copied to contracts/examples/files/ (same paths as /files/... on the API).
 """
 
 from __future__ import annotations
 
 import json
 import os
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -34,6 +36,18 @@ def main() -> None:
     (CONTRACTS / "examples").mkdir(parents=True, exist_ok=True)
     for name, body in examples.items():
         (CONTRACTS / "examples" / name).write_text(json.dumps(body, indent=2) + "\n")
+    # Copy the images the examples point at, so mock mode can serve them at the same /files/... paths.
+    files_root = CONTRACTS / "examples" / "files"
+    shutil.rmtree(files_root, ignore_errors=True)
+    urls = set()
+    for body in examples.values():
+        for scan in body if isinstance(body, list) else [body]:
+            urls.update(v for v in (scan.get("image") or {}).values() if isinstance(v, str))
+            urls.update(p["overlay_url"] for p in scan.get("points", []))
+    for url in sorted(urls):
+        target = files_root / url.removeprefix("/files/")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(client.get(url).content)
     (CONTRACTS / "openapi.json").write_text(json.dumps(app.openapi(), indent=2) + "\n")
     print(f"Wrote openapi.json and {len(examples)} examples to {CONTRACTS}")
 

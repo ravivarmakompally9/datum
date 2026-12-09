@@ -1,9 +1,9 @@
 {
-  "id": "scn_6ff9287311",
+  "id": "scn_6c572bb882",
   "building_id": "shanti-kunj",
   "location_tag": "lobby-wall",
-  "captured_at": "2026-12-09T12:30:42Z",
-  "created_at": "2026-12-09T12:30:42Z",
+  "captured_at": "2026-12-09T15:27:40Z",
+  "created_at": "2026-12-09T15:27:40Z",
   "scale": {
     "source": "none",
     "px_per_mm": null,
@@ -16,10 +16,10 @@
   "image": {
     "width": 2016,
     "height": 672,
-    "original_url": "/files/scans/scn_6ff9287311/original.jpg",
-    "rectified_url": "/files/scans/scn_6ff9287311/rectified.jpg",
-    "overlay_url": "/files/scans/scn_6ff9287311/overlay.jpg",
-    "mask_url": "/files/scans/scn_6ff9287311/mask.png"
+    "original_url": "/files/scans/scn_6c572bb882/original.jpg",
+    "rectified_url": "/files/scans/scn_6c572bb882/rectified.jpg",
+    "overlay_url": "/files/scans/scn_6c572bb882/overlay.jpg",
+    "mask_url": "/files/scans/scn_6c572bb882/mask.png"
   },
   "cracks": [
     {
@@ -285,5 +285,5 @@
       "message": "No marker or coin found, so sizes are shown in pixels only. Place the printed marker next to the crack and scan again."
     }
   ],
-  "processing_ms": 86
+  "processing_ms": 80
 }

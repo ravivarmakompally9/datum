@@ -71,7 +71,9 @@ class Growth(BaseModel):
     days_since_previous: float
     previous_max_width_mm: float | None
     max_width_change_mm: float | None
-    rate_mm_per_30d: float | None
+    rate_mm_per_30d: float | None = Field(description="Null when scans are under 7 days apart.")
+    noise_floor_mm: float = Field(description="Changes smaller than this are within measurement noise.")
+    significant: bool = Field(description="True when the change exceeds the noise floor over at least 7 days.")
 
 
 class RiskOut(BaseModel):
@@ -114,6 +116,7 @@ class Trend(BaseModel):
     latest_max_width_mm: float | None
     change_mm: float | None
     rate_mm_per_30d: float | None
+    significant: bool
     days_covered: float
 
 

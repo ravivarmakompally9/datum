@@ -460,6 +460,7 @@
             "type": "string",
             "pattern": "^(auto|aruco|coin|none)$",
             "title": "Scale Mode",
+            "description": "auto = printed marker only; coin = the user placed a coin instead (approximate, no perspective correction).",
             "default": "auto"
           },
           "captured_at": {
@@ -918,7 +919,18 @@
                 "type": "null"
               }
             ],
-            "title": "Rate Mm Per 30D"
+            "title": "Rate Mm Per 30D",
+            "description": "Null when scans are under 7 days apart."
+          },
+          "noise_floor_mm": {
+            "type": "number",
+            "title": "Noise Floor Mm",
+            "description": "Changes smaller than this are within measurement noise."
+          },
+          "significant": {
+            "type": "boolean",
+            "title": "Significant",
+            "description": "True when the change exceeds the noise floor over at least 7 days."
           }
         },
         "type": "object",
@@ -928,7 +940,9 @@
           "days_since_previous",
           "previous_max_width_mm",
           "max_width_change_mm",
-          "rate_mm_per_30d"
+          "rate_mm_per_30d",
+          "noise_floor_mm",
+          "significant"
         ],
         "title": "Growth"
       },
@@ -1473,6 +1487,10 @@
             ],
             "title": "Rate Mm Per 30D"
           },
+          "significant": {
+            "type": "boolean",
+            "title": "Significant"
+          },
           "days_covered": {
             "type": "number",
             "title": "Days Covered"
@@ -1485,6 +1503,7 @@
           "latest_max_width_mm",
           "change_mm",
           "rate_mm_per_30d",
+          "significant",
           "days_covered"
         ],
         "title": "Trend"

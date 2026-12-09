@@ -7,14 +7,14 @@
     "lat": 19.0726,
     "lng": 72.8794,
     "year_built": 1984,
-    "created_at": "2026-12-09T12:30:40Z",
+    "created_at": "2026-12-09T15:27:38Z",
     "scan_count": 6,
     "risk_level": "critical",
     "locations": [
       {
         "location_tag": "flat-302-bedroom",
         "scan_count": 2,
-        "latest_scan_id": "scn_bbae1eaa40",
+        "latest_scan_id": "scn_2d8999e97c",
         "latest_captured_at": "2026-11-05T10:30:00Z",
         "latest_max_width_mm": 0.54,
         "latest_risk_level": "low",
@@ -23,7 +23,7 @@
       {
         "location_tag": "stair-left-wall",
         "scan_count": 4,
-        "latest_scan_id": "scn_e5ab8a4ec6",
+        "latest_scan_id": "scn_0ea250c866",
         "latest_captured_at": "2026-11-20T10:30:00Z",
         "latest_max_width_mm": 3.65,
         "latest_risk_level": "critical",
@@ -39,15 +39,15 @@
     "lat": 19.1663,
     "lng": 72.8526,
     "year_built": 1979,
-    "created_at": "2026-12-09T12:30:40Z",
+    "created_at": "2026-12-09T15:27:38Z",
     "scan_count": 4,
     "risk_level": "low",
     "locations": [
       {
         "location_tag": "lobby-wall",
         "scan_count": 1,
-        "latest_scan_id": "scn_6ff9287311",
-        "latest_captured_at": "2026-12-09T12:30:42Z",
+        "latest_scan_id": "scn_6c572bb882",
+        "latest_captured_at": "2026-12-09T15:27:40Z",
         "latest_max_width_mm": null,
         "latest_risk_level": null,
         "trend_status": "insufficient_data"
@@ -55,7 +55,7 @@
       {
         "location_tag": "terrace-parapet",
         "scan_count": 3,
-        "latest_scan_id": "scn_a0222a4862",
+        "latest_scan_id": "scn_aa63223cd2",
         "latest_captured_at": "2026-11-10T10:30:00Z",
         "latest_max_width_mm": 0.65,
         "latest_risk_level": "low",
@@ -71,14 +71,14 @@
     "lat": 19.0596,
     "lng": 72.8295,
     "year_built": 1991,
-    "created_at": "2026-12-09T12:30:40Z",
+    "created_at": "2026-12-09T15:27:38Z",
     "scan_count": 2,
     "risk_level": "high",
     "locations": [
       {
         "location_tag": "basement-column-c4",
         "scan_count": 2,
-        "latest_scan_id": "scn_57d4d24b57",
+        "latest_scan_id": "scn_f73a1f40fc",
         "latest_captured_at": "2026-11-01T10:30:00Z",
         "latest_max_width_mm": 6.21,
         "latest_risk_level": "high",

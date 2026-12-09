@@ -21,14 +21,14 @@ an engineer before the monsoon, not after.
 1. **Measures**: segments each crack and measures its width and length in **millimetres**, using a printed ArUco marker for scale.
 2. **Corrects perspective**: the marker's corners give a homography, so a phone held at an angle still measures correctly.
 3. **Tracks over time**: scans are grouped by building and location (for example "stair-left-wall"); each new scan reports the change since the last one in mm per 30 days.
-4. **Triages risk**: combines the width category (BRE Digest 251 crack-damage scale, 0–5) with the growth rate. A small crack that is widening fast ranks above a large one that is stable.
+4. **Triages risk**: combines the width category (BRE Digest 251 crack-damage scale, 0–5) with the growth rate. A small crack that is widening fast ranks above a large one that is stable. Growth only counts when it exceeds the measurement noise floor (at least 0.2 mm) over at least 7 days, so re-photographing an unchanged crack cannot raise a false alarm. Growth currently compares the widest crack per scan, so a new false detection could look like growth; automatic crack matching fixes this (see roadmap).
 5. **Is honest about its limits**: no marker means no mm values; cracks thinner than the photo can resolve are flagged; every result says it is triage, not a structural assessment.
 
 ## Status: what is built vs. the roadmap
 
 | Built and tested (Round 1) | Roadmap (Grand Finale and beyond) |
 |---|---|
-| Marker detection with perspective rectification, plus a coin fallback | 3D reconstruction from a short video (VGGT / MASt3R) to measure on a point cloud |
+| Marker detection with perspective rectification, plus an opt-in coin mode | 3D reconstruction from a short video (VGGT / MASt3R) to measure on a point cloud |
 | Crack segmentation (classical, no model weights needed) behind a pluggable `Segmenter` interface | A learned crack model (U-Net on Crack500/DeepCrack) and SAM refinement behind the same interface |
 | Sub-pixel width (FWHM across the crack), chain-code length | Automatic matching of the same crack across scans (today: user-chosen location tag) |
 | Growth tracking and risk triage by location and building | AI agent that drafts the engineer's report and escalates to the ward office |

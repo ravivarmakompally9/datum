@@ -7,9 +7,11 @@ of known size. Two references are supported:
   length. Its four corners give a homography, so the image is warped into a
   fronto-parallel view of the wall before anything is measured. This removes
   the perspective error of a phone held at an angle.
-* ``coin`` (fallback): a circular coin of known diameter (default 27 mm, the
-  Indian 10-rupee coin). It gives a scale but no perspective correction, so it
-  is reported with lower confidence.
+* ``coin`` (opt-in, ``mode="coin"``): a circular coin of known diameter
+  (default 27 mm, the Indian 10-rupee coin). It gives a scale but no
+  perspective correction, so it is reported with lower confidence. It is
+  never used automatically: any round object on a wall (a switch, a bolt head)
+  could be mistaken for a coin and silently give wrong millimetres.
 
 If neither is found, ``source`` is ``"none"`` and callers must not report mm.
 """
@@ -200,11 +202,11 @@ def estimate_scale(
     coin_mm: float = DEFAULT_COIN_MM,
     mode: str = "auto",
 ) -> ScaleResult:
-    """Find a scale reference. ``mode`` is "auto", "aruco", "coin" or "none"."""
+    """Find a scale reference. ``mode``: "auto"/"aruco" (marker only), "coin" (user says a coin is in frame), "none"."""
     result = None
     if mode in ("auto", "aruco"):
         result = detect_aruco(img, marker_mm)
-    if result is None and mode in ("auto", "coin"):
+    if result is None and mode == "coin":
         result = detect_coin(img, coin_mm)
     if result is not None:
         return result

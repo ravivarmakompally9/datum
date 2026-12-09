@@ -1,9 +1,9 @@
 {
-  "id": "scn_e5ab8a4ec6",
+  "id": "scn_0ea250c866",
   "building_id": "sai-niwas-b",
   "location_tag": "stair-left-wall",
   "captured_at": "2026-11-20T10:30:00Z",
-  "created_at": "2026-12-09T12:30:41Z",
+  "created_at": "2026-12-09T15:27:39Z",
   "scale": {
     "source": "aruco",
     "px_per_mm": 7.995,
@@ -33,10 +33,10 @@
   "image": {
     "width": 2016,
     "height": 673,
-    "original_url": "/files/scans/scn_e5ab8a4ec6/original.jpg",
-    "rectified_url": "/files/scans/scn_e5ab8a4ec6/rectified.jpg",
-    "overlay_url": "/files/scans/scn_e5ab8a4ec6/overlay.jpg",
-    "mask_url": "/files/scans/scn_e5ab8a4ec6/mask.png"
+    "original_url": "/files/scans/scn_0ea250c866/original.jpg",
+    "rectified_url": "/files/scans/scn_0ea250c866/rectified.jpg",
+    "overlay_url": "/files/scans/scn_0ea250c866/overlay.jpg",
+    "mask_url": "/files/scans/scn_0ea250c866/mask.png"
   },
   "cracks": [
     {
@@ -528,12 +528,14 @@
     "total_length_mm": 123.9
   },
   "growth": {
-    "previous_scan_id": "scn_81f6a69e18",
+    "previous_scan_id": "scn_ddaf065898",
     "previous_captured_at": "2026-10-20T10:30:00Z",
     "days_since_previous": 31.0,
     "previous_max_width_mm": 2.25,
     "max_width_change_mm": 1.4,
-    "rate_mm_per_30d": 1.35
+    "rate_mm_per_30d": 1.35,
+    "noise_floor_mm": 0.5,
+    "significant": true
   },
   "risk": {
     "level": "critical",
@@ -547,5 +549,5 @@
     "disclaimer": "Automated triage from photo measurements, not a structural assessment. A licensed structural engineer must inspect before any decision about the building."
   },
   "warnings": [],
-  "processing_ms": 135
+  "processing_ms": 166
 }
