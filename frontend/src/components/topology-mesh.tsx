@@ -61,7 +61,8 @@ const SHAPES: { key: string; label: string; fn: ShapeFn }[] = [
 
 const AUTO_MS = 5200;
 
-export function TopologyMesh({ className = "" }: { className?: string }) {
+/** `fill`: the mesh covers its (positioned) parent, sits right of centre on wide screens and low on phones. */
+export function TopologyMesh({ className = "", fill = false }: { className?: string; fill?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [shape, setShape] = useState(0);
@@ -96,7 +97,7 @@ export function TopologyMesh({ className = "" }: { className?: string }) {
     const bold: number[] = [];
     const SHADES = 8;
     const buckets: number[][] = Array.from({ length: SHADES }, () => []);
-    const fill = (fn: ShapeFn, t: number) => {
+    const place = (fn: ShapeFn, t: number) => {
       for (let j = 0; j < V; j++)
         for (let i = 0; i < U; i++) {
           const k = (j * U + i) * 3;
@@ -106,7 +107,7 @@ export function TopologyMesh({ className = "" }: { className?: string }) {
           pos[k + 2] = p[2];
         }
     };
-    fill(SHAPES[shapeRef.current].fn, 0);
+    place(SHAPES[shapeRef.current].fn, 0);
 
     let w = 0, h = 0, dpr = 1;
     const resize = () => {
@@ -166,7 +167,16 @@ export function TopologyMesh({ className = "" }: { className?: string }) {
       const ry = -0.22 + (reduced ? 0 : Math.sin(t * 0.32) * 0.38) + pointer.x * 0.3; // rocks, never edge-on
       const rx = -0.82 + (reduced ? 0 : Math.sin(t * 0.21) * 0.08) + pointer.y * 0.12; // looking down onto the mesh
       const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
-      const scale = w < 520 ? Math.min(w * 0.3, h * 0.4) : Math.min(w * 0.24, h * 0.31); // larger on phones
+      const wide = w >= 1024;
+      const scale = fill
+        ? wide
+          ? Math.min(w * 0.17, h * 0.3)
+          : Math.min(w * 0.3, h * 0.17)
+        : w < 520
+          ? Math.min(w * 0.3, h * 0.4)
+          : Math.min(w * 0.24, h * 0.31); // larger on phones
+      const ox = fill && wide ? w * 0.72 : w / 2;
+      const oy = fill && !wide ? h * 0.66 : h / 2;
       const cam = 4.6;
 
       // Springs towards the shape, plus a push away from the pointer (in screen space).
@@ -190,8 +200,8 @@ export function TopologyMesh({ className = "" }: { className?: string }) {
           const y1 = pos[k + 1] * cx - z1 * sx;
           const z2 = pos[k + 1] * sx + z1 * cx;
           const f = cam / (cam + z2);
-          let px = w / 2 + x1 * scale * f;
-          let py = h / 2 + y1 * scale * f;
+          let px = ox + x1 * scale * f;
+          let py = oy + y1 * scale * f;
           const dx = px - pointer.sx, dy = py - pointer.sy;
           const d2 = dx * dx + dy * dy;
           if (d2 < 110 * 110) {
@@ -265,11 +275,11 @@ export function TopologyMesh({ className = "" }: { className?: string }) {
       el.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, []);
+  }, [fill]);
 
   return (
     <div className={className}>
-      <div ref={box} className="relative aspect-[5/4] w-full sm:aspect-[4/3]">
+      <div ref={box} className={fill ? "absolute inset-0" : "relative aspect-[5/4] w-full sm:aspect-[4/3]"}>
         <canvas
           ref={canvas}
           className="absolute inset-0 cursor-pointer touch-pan-y"
@@ -278,7 +288,13 @@ export function TopologyMesh({ className = "" }: { className?: string }) {
           aria-label={`A violet wireframe mesh shaped as a ${SHAPES[shape].label.toLowerCase()}, slowly turning`}
         />
       </div>
-      <div className="mt-2 flex justify-center">
+      <div
+        className={
+          fill
+            ? "absolute inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-10 flex justify-center sm:bottom-8"
+            : "mt-2 flex justify-center"
+        }
+      >
         <div className="glass inline-flex gap-1 rounded-full p-1" role="group" aria-label="Mesh shape">
           {SHAPES.map((s, i) => (
             <button
