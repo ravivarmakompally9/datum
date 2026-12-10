@@ -18,6 +18,8 @@ If neither is found, ``source`` is ``"none"`` and callers must not report mm.
 
 from __future__ import annotations
 
+import os
+
 from dataclasses import dataclass, field
 
 import cv2
@@ -26,7 +28,7 @@ import numpy as np
 ARUCO_DICT_ID = cv2.aruco.DICT_4X4_50
 DEFAULT_MARKER_MM = 50.0
 DEFAULT_COIN_MM = 27.0
-MAX_OUTPUT_SIDE = 5000
+MAX_OUTPUT_SIDE = int(os.environ.get("STRUCTSCAN_MAX_OUTPUT_SIDE", "5000"))
 
 
 @dataclass
@@ -104,7 +106,8 @@ def detect_aruco(img: np.ndarray, marker_mm: float) -> ScaleResult | None:
     x0, y0 = max(x0, cx - reach), max(y0, cy - reach)
     x1, y1 = min(x1, cx + reach), min(y1, cy + reach)
     out_w, out_h = x1 - x0, y1 - y0
-    scale = min(1.0, MAX_OUTPUT_SIDE / max(out_w, out_h))
+    # float(): the corners are float32, and numpy scalars would leak into the JSON result.
+    scale = float(min(1.0, MAX_OUTPUT_SIDE / max(out_w, out_h)))
 
     T = np.array([[scale, 0, -x0 * scale], [0, scale, -y0 * scale], [0, 0, 1]])
     H_total = T @ H

@@ -120,3 +120,15 @@ def test_every_pipeline_step_is_recorded(client):
     assert first["cracks"][0]["pattern"] in ("vertical", "horizontal", "diagonal", "stepped")
     # Recorded steps come back unchanged when the scan is read again.
     assert client.get(f"/scans/{first['id']}").json()["stages"] == first["stages"]
+
+
+def test_full_size_phone_photo_is_saved(client):
+    # An 8 MP photo whose straightened view is wider than the output cap, so it is shrunk
+    # to fit; that path once leaked float32 values into the result, which could not be saved.
+    img = make_scene([2.0], px_per_mm=8, seed=7).image
+    big = cv2.resize(img, (3264, 2448), interpolation=cv2.INTER_CUBIC)
+    ok, buf = cv2.imencode(".jpg", big, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    r = client.post("/scans", data={"building_id": "Sai Niwas B", "location_tag": "Full size photo"},
+                    files={"image": ("wall.jpg", buf.tobytes(), "image/jpeg")})
+    assert r.status_code == 201, r.text
+    assert r.json()["summary"]["max_width_mm"] > 0

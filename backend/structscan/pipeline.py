@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import time
 from dataclasses import dataclass, field
 
@@ -17,7 +19,8 @@ from .scale import DEFAULT_COIN_MM, DEFAULT_MARKER_MM, ScaleResult, estimate_sca
 from .segment import ClassicalSegmenter, Segmenter
 from .trace import Trace
 
-MAX_INPUT_SIDE = 4000
+# Lower it on small servers: memory grows with the photo (STRUCTSCAN_MAX_INPUT_SIDE).
+MAX_INPUT_SIDE = int(os.environ.get("STRUCTSCAN_MAX_INPUT_SIDE", "4000"))
 MIN_WIDTH_SAMPLES = 5  # a real crack yields a dark profile along its length; edges and steps do not
 RESOLUTION_LIMIT_PX = 4.0  # below ~4 px, measured width is dominated by lens blur and pixel size
 # A mortar joint or tile edge is long, ruler-straight and even in width; real cracks wander and vary.
@@ -50,7 +53,7 @@ class Analysis:
         """Smallest width this photo can measure reliably."""
         if not self.px_per_mm:
             return None
-        return round(RESOLUTION_LIMIT_PX / self.px_per_mm, 2)
+        return round(float(RESOLUTION_LIMIT_PX / self.px_per_mm), 2)
 
     def below_resolution(self, c: Crack) -> bool:
         return c.width_max_px is not None and c.width_max_px < RESOLUTION_LIMIT_PX
@@ -58,7 +61,7 @@ class Analysis:
     def mm(self, px: float | None) -> float | None:
         if px is None or not self.px_per_mm:
             return None
-        return round(px / self.px_per_mm, 2)
+        return round(float(px / self.px_per_mm), 2)
 
 
 def load_image(data: bytes) -> np.ndarray:

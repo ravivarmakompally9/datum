@@ -17,8 +17,8 @@ const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").r
 async function prepare(file: File): Promise<Blob> {
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, 3200 / Math.max(bmp.width, bmp.height));
-    if (scale === 1 && file.size < 6_000_000) return file;
+    const scale = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)); // the server measures at most 3000 px
+    if (scale === 1 && file.size < 4_000_000) return file; // stay under hosting upload limits
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bmp.width * scale);
     canvas.height = Math.round(bmp.height * scale);
