@@ -14,7 +14,7 @@ const onest = Onest({
 });
 
 export const metadata: Metadata = {
-  title: "StructScan · Crack monitoring",
+  title: "StructScan: measure wall cracks from a photo",
   description: "Measure building cracks in millimetres from a phone photo and see which ones are widening.",
   applicationName: "StructScan",
   appleWebApp: { title: "StructScan", statusBarStyle: "default" },
@@ -32,9 +32,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={onest.variable}>
       <body className="flex min-h-dvh flex-col antialiased">
-        <header className="sticky top-0 z-20 border-b border-white/70 bg-[#f5f1ff]/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
-            <Link href="/" aria-label="StructScan home">
+        <header className="site-header sticky top-0 z-20 border-b border-hairline/70 bg-[#f5f1ff]/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:h-16 sm:px-6">
+            <Link href="/" aria-label="StructScan home" data-mesh-quiet>
               <Logo />
             </Link>
             <SiteNav />

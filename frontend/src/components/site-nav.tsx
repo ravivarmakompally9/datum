@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 const LINKS = [
-  { href: "/", label: "Overview", match: (p: string) => p === "/" },
   { href: "/buildings", label: "Buildings", match: (p: string) => p.startsWith("/buildings") },
+  { href: "/scan", label: "Scan a crack", match: (p: string) => p === "/scan" },
 ];
 
 export function SiteNav() {
@@ -23,26 +23,22 @@ function ActiveNav() {
 
 function NavLinks({ path }: { path: string }) {
   return (
-    <nav className="hidden items-center gap-6 sm:flex" aria-label="Main">
-      <div className="flex items-center gap-6">
-        {LINKS.map((l) => {
-          const on = l.match(path);
-          return (
-            <Link
-              key={l.href}
-              href={l.href}
-              aria-current={on ? "page" : undefined}
-              className={`text-sm font-medium transition-colors ${on ? "text-graphite" : "text-steel hover:text-graphite"}`}
-            >
-              {l.label}
-            </Link>
-          );
-        })}
-      </div>
-      <Link href="/scan" className="btn btn-primary btn-sm" aria-current={path === "/scan" ? "page" : undefined}>
-        <CameraIcon size={15} />
-        Scan a crack
-      </Link>
+    <nav className="hidden items-center gap-7 sm:flex" aria-label="Main">
+      {LINKS.map((l) => {
+        const on = l.match(path);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={on ? "page" : undefined}
+            className={`text-[0.95rem] font-medium underline-offset-[6px] transition-colors ${
+              on ? "text-graphite underline decoration-survey decoration-2" : "text-steel hover:text-graphite"
+            }`}
+          >
+            {l.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

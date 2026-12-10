@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TopologyMesh } from "@/components/topology-mesh";
+import { CrackField } from "@/components/crack-field";
 import { RiskTag } from "@/components/ui";
 import { mm } from "@/lib/format";
 import sample from "@/lib/sample.json";
@@ -11,39 +11,34 @@ const WIDEST = Math.max(...sample.scan.cracks.map((c) => c.width_max_mm ?? 0));
 const RISK = sample.scan.risk?.level as Parameters<typeof RiskTag>[0]["level"];
 
 const SUPPORTING = [
-  { src: "/sample/stages/marker.jpg", alt: "The printed marker outlined in green beside two cracks", caption: "The printed marker sets the scale" },
-  { src: "/sample/stages/length.jpg", alt: "Each crack traced along its centre line, both 60 mm long", caption: "Each crack is traced along its centre line" },
+  { src: "/sample/stages/marker.jpg", alt: "The printed marker outlined in green beside two cracks", caption: "The 50 mm marker gives the photo its scale" },
+  { src: "/sample/stages/length.jpg", alt: "Each crack traced along its centre line, both 60 mm long", caption: "Each crack traced along its middle, about 60 mm long" },
 ];
 
-// Two full-screen pages: the mesh hero, then one real scan in pictures.
+// Two full-screen pages: the crack field, then one real scan in pictures.
 export default function Home() {
   return (
     <div className="home-pages">
-      <section className="hero-panel home-page flex">
-        <TopologyMesh fill className="absolute inset-0" />
-        <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-6xl flex-col px-5 pt-10 sm:px-6 sm:pt-16 md:justify-center md:pb-16 md:pt-0">
-          <div className="pointer-events-auto max-w-[34rem] md:max-w-[25rem] lg:max-w-[34rem]">
-            <h1 className="rise text-[2.1rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem] md:text-[2.75rem] lg:text-[3.5rem]">
-              Measure wall cracks in millimetres from one photo
+      <section className="home-page flex overflow-hidden">
+        <CrackField />
+        <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-6xl flex-col justify-end px-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-28 sm:px-6 sm:pb-20">
+          <div data-mesh-quiet className="pointer-events-auto max-w-[44rem]">
+            <h1 className="rise text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-[4.25rem] lg:text-[5.25rem]">
+              Is that crack getting wider?
             </h1>
-            <p className="rise rise-2 mt-4 text-lg leading-relaxed text-steel sm:mt-5">
-              Scan a crack once a month and see whether it is growing<span className="hidden sm:inline">, and when to call a structural engineer</span>.
+            <p className="rise rise-2 mt-5 max-w-[32rem] text-lg leading-relaxed text-steel sm:text-xl">
+              Photograph it next to the printed marker. You get its width in millimetres, and whether it has
+              grown since the last photo.
             </p>
-            <div className="rise rise-3 mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row md:flex-col lg:flex-row">
+            <div className="rise rise-3 mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Link href="/scan" className="btn btn-primary btn-lg">
                 <CameraIcon size={18} />
                 Scan a crack
               </Link>
-              <Link href={DEMO} className="btn btn-secondary btn-lg hidden sm:inline-flex">
-                See a crack being monitored
-              </Link>
-            </div>
-            <p className="rise rise-4 mt-4 text-sm text-steel sm:mt-5">
-              You need the printed 50 mm marker.{" "}
-              <a href={MARKER} className="font-medium text-survey hover:underline">
-                Print the marker
+              <a href={MARKER} className="text-[0.95rem] font-medium text-graphite underline decoration-survey decoration-2 underline-offset-[6px] hover:text-survey">
+                Print the 50 mm marker
               </a>
-            </p>
+            </div>
           </div>
         </div>
       </section>
@@ -53,14 +48,14 @@ export default function Home() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 id="scan-pictures" className="text-[1.75rem] font-semibold tracking-[-0.03em] sm:text-[2.25rem]">
-                One photo, measured
+                A stairwell wall, scanned
               </h2>
               <p className="mt-2 hidden max-w-xl leading-relaxed text-steel sm:block">
-                A real scan from the app. The width is measured across every point of each crack.
+                Two cracks beside the printed marker, measured from one phone photo.
               </p>
             </div>
             <Link href={DEMO} className="btn btn-secondary btn-md">
-              See this crack&apos;s history
+              See how this crack has changed
             </Link>
           </div>
 
@@ -81,7 +76,7 @@ export default function Home() {
               </div>
             </div>
             <figcaption className="mt-2.5 flex items-center justify-between gap-3 text-sm text-steel">
-              <span className="hidden sm:inline">Width measured at every point</span>
+              <span className="hidden sm:inline">Colour shows the width along each crack</span>
               <span className="whitespace-nowrap sm:hidden">
                 Widest crack <span className="font-semibold text-graphite">{mm(WIDEST)}</span>
               </span>

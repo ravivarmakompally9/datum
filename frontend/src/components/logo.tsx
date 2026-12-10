@@ -1,19 +1,25 @@
-/** StructScan mark: a crack under a measuring crosshair. */
-export function LogoMark({ size = 28, className = "" }: { size?: number; className?: string }) {
+/** StructScan mark: a hairline crack with a width gauge across it. No tile, just the line. */
+export function LogoMark({ size = 22, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className={className}>
-      <rect width="32" height="32" rx="8" fill="#6d3df2" />
-      <path d="M6.5 25.5 11.2 20.4 10.2 16.8 15.6 13.6 17.4 9.2 25 6.5" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="15.6" cy="13.6" r="4.6" fill="none" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="1.3" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        d="M2.5 20.5 7.2 16.6 6.6 13.4 11.4 11.2 12.8 7.6 21.5 3.5"
+        fill="none"
+        stroke="#6d3df2"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M9.4 8.4 13.4 14.2" stroke="#1d1838" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );
 }
 
-export function Logo({ size = 28 }: { size?: number }) {
+export function Logo({ size = 22 }: { size?: number }) {
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="flex items-center gap-2">
       <LogoMark size={size} />
-      <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">StructScan</span>
+      <span className="text-[1.05rem] font-semibold tracking-[-0.03em] text-graphite">StructScan</span>
     </span>
   );
 }

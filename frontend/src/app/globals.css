@@ -97,7 +97,7 @@ h1, h2, h3 { text-wrap: balance; }
     white-space: nowrap;
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
-  .btn-primary { background: var(--survey); color: #fff; box-shadow: 0 10px 22px -10px rgb(109 61 242 / 0.75), 0 1px 0 rgb(255 255 255 / 0.25) inset; }
+  .btn-primary { background: var(--survey); color: #fff; }
   .btn-primary:hover { background: var(--survey-deep); }
   .btn-secondary { background: var(--paper); border: 1px solid var(--hairline); color: var(--graphite); }
   .btn-secondary:hover { border-color: var(--glow); background: var(--survey-tint); }
@@ -136,51 +136,26 @@ h1, h2, h3 { text-wrap: balance; }
 .rise-3 { animation-delay: 180ms; }
 .rise-4 { animation-delay: 270ms; }
 
-/* Full-bleed lilac hero */
-.hero-panel {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(70% 90% at 85% 10%, rgb(255 255 255 / 0.85), transparent 60%),
-    radial-gradient(60% 80% at 10% 100%, rgb(196 160 255 / 0.55), transparent 70%),
-    linear-gradient(135deg, #efe7ff 0%, #e4d8ff 55%, #f3ecff 100%);
-}
-.hero-panel::after {
-  content: "";
-  position: absolute;
-  inset: -20% -10%;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 42%, rgb(255 255 255 / 0.55) 48%, transparent 54%);
-  animation: sheen 9s ease-in-out infinite;
-}
-@keyframes sheen {
-  0%, 100% { transform: translateX(-30%); }
-  50% { transform: translateX(30%); }
-}
-
-/* Home: two full-screen pages that snap into place */
+/* Home: two full-screen pages that snap into place. The header floats over the first one. */
 main:has(> .home-pages) {
   max-width: none;
   padding: 0;
 }
+body:has(.home-pages) .site-header {
+  position: absolute;
+  inset-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+}
 .home-page {
   position: relative;
-  min-height: calc(100svh - 3.5rem - env(safe-area-inset-top));
+  min-height: 100svh;
   scroll-snap-align: start;
 }
-@media (min-width: 640px) {
-  .home-page { min-height: calc(100svh - 4rem); }
-}
-html:has(.home-pages) {
-  scroll-snap-type: y proximity;
-  scroll-padding-top: calc(3.5rem + env(safe-area-inset-top));
-}
-@media (min-width: 640px) {
-  html:has(.home-pages) { scroll-padding-top: 4rem; }
-}
+html:has(.home-pages) { scroll-snap-type: y proximity; }
 
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero-panel::after { animation: none; }
 }
