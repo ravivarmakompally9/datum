@@ -28,14 +28,14 @@ const crackLine = (x: number) =>
   0.13 * Math.sin(x * 2.4 + 1.1) +
   0.05 * Math.sin(x * 6.3) +
   0.03 * Math.sin(x * 11.7 + 2) +
-  0.016 * Math.sin(x * 21.3 + 0.7); // fine jaggedness, so it reads as a crack, not a wave
+  0.008 * Math.sin(x * 21.3 + 0.7); // a little jaggedness, so it reads as a crack, not a wave
 
 const EFFECTS: Effect[] = [
   // Crack: a groove across the wall that slowly opens and closes
   (x, y, t, out, k) => {
     const open = 1 + 0.18 * Math.sin(t * 0.55);
-    const d = (y - crackLine(x)) / (0.085 * open);
-    const depth = 0.17 * open * (0.55 + 0.45 * Math.cos(x * 0.45));
+    const d = (y - crackLine(x)) / (0.17 * open);
+    const depth = 0.1 * open * (0.55 + 0.45 * Math.cos(x * 0.45));
     out[k] = x;
     out[k + 1] = y;
     out[k + 2] =
@@ -47,20 +47,20 @@ const EFFECTS: Effect[] = [
   (x, y, t, out, k) => {
     out[k] = x;
     out[k + 1] = y;
-    out[k + 2] = 0.3 * Math.sin(x * 1.7 - t * 1.2) * (0.7 + 0.3 * Math.cos(y * 0.9)) + 0.08 * Math.sin(y * 2.3 + x * 0.6 + t * 0.8);
+    out[k + 2] = 0.22 * Math.sin(x * 1.7 - t * 1.2) * (0.7 + 0.3 * Math.cos(y * 0.9)) + 0.08 * Math.sin(y * 2.3 + x * 0.6 + t * 0.8);
   },
   // Twist: the wall turns along its length, a Möbius-like band
   (x, y, t, out, k) => {
     const a = 1.05 * Math.sin(x * 0.75 - t * 0.3);
     out[k] = x;
     out[k + 1] = y;
-    out[k + 2] = y * Math.sin(a) * 0.5 + 0.03 * Math.sin(x * 2 + t);
+    out[k + 2] = y * Math.sin(a) * 0.32 + 0.03 * Math.sin(x * 2 + t);
   },
   // Column: the wall bulges out like a column face, with flutes running up it
   (x, y, t, out, k) => {
     out[k] = x;
     out[k + 1] = y;
-    out[k + 2] = (-0.62 - 0.1 * Math.abs(Math.sin(x * 3.4 - t * 0.25))) * Math.exp(-y * y * 0.4) + 0.05 * Math.sin(x * 1.2 - t * 0.6);
+    out[k + 2] = (-0.45 - 0.06 * Math.abs(Math.sin(x * 3.4 - t * 0.25))) * Math.exp(-y * y * 0.4) + 0.05 * Math.sin(x * 1.2 - t * 0.6);
   },
 ];
 
@@ -85,6 +85,7 @@ export function CrackField({ className = "", children }: { className?: string; c
     const vel = new Float32Array(n * 3);
     const tgt = new Float32Array(n * 3);
     const scr = new Float32Array(n * 3); // screen x, y and depth
+    const flat = new Float32Array(n * 3); // where each vertex would be on a flat wall, for density
     const quiet = new Float32Array(n); // 1 = full strength, lower near text
     const crack = new Float32Array(U * 3); // the groove bottom, on screen
     const cpt = new Float32Array(3);
@@ -196,8 +197,8 @@ export function CrackField({ className = "", children }: { className?: string; c
       pointer.s += ((pointer.on && !reduced ? 1 : 0) - pointer.s) * 0.02;
 
       const phone = w < 640;
-      const ry = (reduced ? 0 : Math.sin(t * 0.12) * 0.07) + pointer.x * 0.07;
-      const rx = (phone ? -0.78 : -0.96) + pointer.y * 0.045;
+      const ry = (reduced ? 0 : Math.sin(t * 0.12) * 0.07) + pointer.x * 0.04;
+      const rx = (phone ? -0.78 : -0.96) + pointer.y * 0.025;
       const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
       const scale = Math.max(w * 0.34, h * 0.5);
       const ox = w / 2, oy = h * (phone ? 0.3 : 0.4); // the crack runs above the text
@@ -233,7 +234,7 @@ export function CrackField({ className = "", children }: { className?: string; c
             const d = Math.hypot(scr[k] - pointer.px, scr[k + 1] - pointer.py);
             if (d < reach) {
               const u = 1 - d / reach;
-              tgt[k + 2] += 0.2 * u * u * (3 - 2 * u) * pointer.s;
+              tgt[k + 2] += 0.07 * u * u * (3 - 2 * u) * pointer.s;
             }
           }
           for (let a = 0; a < 3; a++) {
@@ -244,6 +245,7 @@ export function CrackField({ className = "", children }: { className?: string; c
             }
           }
           project(pos[k], pos[k + 1], pos[k + 2], scr, k);
+          project(gx(i), gy(j), 0, flat, k);
           quiet[v] = calm(scr[k], scr[k + 1]);
         }
 
@@ -266,7 +268,10 @@ export function CrackField({ className = "", children }: { className?: string; c
         if (off(a) && off(b)) return;
         const q = Math.min(quiet[va], quiet[vb]);
         const depthA = Math.max(0.06, Math.min(0.42, 0.3 - ((scr[a + 2] + scr[b + 2]) / 2) * 0.1));
-        const alpha = Math.min(MAX_ALPHA, depthA * q);
+        // Where the surface turns away, lines bunch up into a dark band; fade them by how squashed they are.
+        const r = Math.hypot(scr[b] - scr[a], scr[b + 1] - scr[a + 1]) / (Math.hypot(flat[b] - flat[a], flat[b + 1] - flat[a + 1]) || 1);
+        const dens = Math.min(1, Math.max(0, r * 1.3 - 0.2));
+        const alpha = Math.min(MAX_ALPHA, depthA * q * dens);
         buckets[Math.min(SHADES - 1, Math.floor((alpha / MAX_ALPHA) * SHADES))].push(a, b);
       };
       for (let j = 0; j < V; j++) for (let i = 0; i < U - 1; i++) seg(j * U + i, j * U + i + 1);
