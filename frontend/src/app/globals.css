@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --concrete: #e9ebe8;
-  --slab: #f7f8f6;
+  --concrete: #f1f2ef;
+  --slab: #f6f7f5;
   --paper: #ffffff;
-  --graphite: #1d2328;
-  --steel: #5d666d;
-  --hairline: #cfd4d0;
-  --survey: #2350a8;
-  --survey-tint: #e3eaf6;
+  --graphite: #14181b;
+  --steel: #5f686e;
+  --hairline: #e1e4e0;
+  --survey: #2b55d6;
+  --survey-tint: #e9effc;
   --risk-low: #2f7d4a;
-  --risk-medium: #a87400;
+  --risk-medium: #9a6b00;
   --risk-high: #c4541a;
   --risk-critical: #c1272d;
 }
@@ -53,7 +53,36 @@ body {
 
 .wide {
   font-variation-settings: "wdth" 112;
+  letter-spacing: -0.025em;
 }
+
+/* Shared surfaces and actions, so every screen uses the same three shapes. */
+.surface {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.btn-primary { background: var(--graphite); color: var(--paper); }
+.btn-primary:hover { background: #2a3036; }
+.btn-secondary { background: var(--paper); border: 1px solid var(--hairline); color: var(--graphite); }
+.btn-secondary:hover { border-color: #c5cac5; background: var(--slab); }
+.btn-ghost { color: var(--survey); }
+.btn-ghost:hover { background: var(--survey-tint); }
+.btn-md { padding: 0.625rem 1.125rem; font-size: 0.9375rem; }
+.btn-lg { padding: 0.875rem 1.5rem; font-size: 1rem; }
+.btn-sm { padding: 0.45rem 0.9rem; font-size: 0.875rem; }
+.btn:disabled { opacity: 0.4; pointer-events: none; }
 
 :focus-visible {
   outline: 2px solid var(--survey);

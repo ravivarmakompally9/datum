@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, type Building, type Scan } from "@/lib/api";
 import { placeName } from "@/lib/format";
+import { CameraIcon } from "./site-nav";
 import { useApi } from "@/lib/use-api";
 import { Panel } from "./ui";
 
@@ -108,21 +109,22 @@ export function NewScan() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="wide text-3xl font-bold tracking-tight sm:text-4xl">Scan a crack</h1>
-      <p className="mt-2 max-w-prose text-steel">
+      <h1 className="wide text-[2rem] font-bold sm:text-[2.6rem]">Scan a crack</h1>
+      <p className="mt-2 max-w-[38rem] text-lg leading-relaxed text-steel">
         Photograph the crack with the printed marker beside it. StructScan measures its width in millimetres and compares it with earlier scans of the same spot.
       </p>
 
-      <form onSubmit={submit} className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
-        <div className="space-y-6">
+      <form onSubmit={submit} className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
+        <div className="space-y-5">
           <Panel>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <StepTitle n={1}>Where is the crack?</StepTitle>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className={buildingId === NEW ? "block" : "block sm:col-span-2"}>
                 <span className="text-sm font-semibold">Building</span>
                 <select
                   value={buildingId}
                   onChange={(e) => setBuildingId(e.target.value)}
-                  className="mt-1.5 w-full rounded-md border border-hairline bg-paper px-3 py-2.5"
+                  className="mt-1.5 h-12 w-full rounded-xl border border-hairline bg-paper px-3.5 outline-none transition-colors focus:border-survey focus:ring-4 focus:ring-survey-tint"
                 >
                   {buildings?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                   {buildingId && buildingId !== NEW && buildings && !buildings.some((b) => b.id === buildingId) && (
@@ -138,28 +140,30 @@ export function NewScan() {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Sai Niwas CHS, Wing B"
-                    className="mt-1.5 w-full rounded-md border border-hairline px-3 py-2.5"
+                    className="mt-1.5 h-12 w-full rounded-xl border border-hairline bg-paper px-3.5 outline-none transition-colors focus:border-survey focus:ring-4 focus:ring-survey-tint"
                     required
                   />
                 </label>
               )}
               <label className="block sm:col-span-2">
-                <span className="text-sm font-semibold">Where is the crack?</span>
+                <span className="text-sm font-semibold">Spot on the wall</span>
                 <input
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   list="known-tags"
                   placeholder="Stair left wall"
-                  className="mt-1.5 w-full rounded-md border border-hairline px-3 py-2.5"
+                  className="mt-1.5 h-12 w-full rounded-xl border border-hairline bg-paper px-3.5 outline-none transition-colors focus:border-survey focus:ring-4 focus:ring-survey-tint"
                   required
                 />
                 <datalist id="known-tags">{knownTags.map((t) => <option key={t} value={t} />)}</datalist>
-                <span className="mt-1 block text-xs text-steel">Use the same name every time you scan this crack, so its history lines up.</span>
+                <span className="mt-1.5 block text-sm text-steel">Use the same name every time you scan this crack, so its history lines up.</span>
               </label>
             </div>
           </Panel>
 
           <Panel>
+            <StepTitle n={2}>Photo of the crack and the marker</StepTitle>
+            <div className="mt-5" />
             <input
               ref={input}
               type="file"
@@ -172,40 +176,38 @@ export function NewScan() {
             {preview ? (
               <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={preview} alt="Your photo" className="max-h-[420px] w-full rounded-lg bg-graphite object-contain" />
-                <button type="button" onClick={() => input.current?.click()} className="mt-3 rounded-md border border-hairline px-3 py-2 text-sm font-semibold hover:bg-slab">
+                <img src={preview} alt="Your photo" className="max-h-[420px] w-full rounded-2xl bg-graphite object-contain" />
+                <button type="button" onClick={() => input.current?.click()} className="btn btn-secondary btn-sm mt-3">
                   Retake photo
                 </button>
               </div>
             ) : (
               <label
                 htmlFor="photo"
-                className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-hairline px-6 py-14 text-center hover:border-survey hover:bg-survey-tint/40"
+                className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-hairline bg-slab px-6 py-14 text-center transition-colors hover:border-survey hover:bg-survey-tint/50"
               >
-                <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" className="text-survey">
-                  <rect x="4" y="10" width="32" height="24" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
-                  <circle cx="20" cy="22" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-                  <path d="M14 10l3-4h6l3 4" fill="none" stroke="currentColor" strokeWidth="2" />
-                </svg>
-                <span className="text-lg font-semibold">Take or choose a photo</span>
+                <span className="grid size-14 place-items-center rounded-full bg-survey-tint text-survey">
+                  <CameraIcon size={26} />
+                </span>
+                <span className="mt-1 text-lg font-semibold">Take or choose a photo</span>
                 <span className="text-sm text-steel">On a phone this opens the camera</span>
               </label>
             )}
           </Panel>
 
-          <details className="rounded-xl bg-paper px-5 py-4 shadow-[0_1px_0_var(--hairline)]">
-            <summary className="cursor-pointer text-sm font-semibold">More options</summary>
+          <details className="surface px-5 py-4 sm:px-6">
+            <summary className="cursor-pointer text-sm font-semibold text-steel hover:text-graphite">More options</summary>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="text-sm">Marker size (black square)</span>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <input type="number" min={10} max={200} step={0.5} value={markerMm} onChange={(e) => setMarkerMm(e.target.value)} className="w-28 rounded-md border border-hairline px-3 py-2" />
+                  <input type="number" min={10} max={200} step={0.5} value={markerMm} onChange={(e) => setMarkerMm(e.target.value)} className="w-28 h-12 rounded-xl border border-hairline bg-paper px-3.5 outline-none transition-colors focus:border-survey focus:ring-4 focus:ring-survey-tint" />
                   <span className="text-steel">mm</span>
                 </div>
               </label>
               <label className="block">
                 <span className="text-sm">Photo taken on</span>
-                <input type="date" value={takenOn} onChange={(e) => setTakenOn(e.target.value)} className="mt-1.5 w-full rounded-md border border-hairline px-3 py-2" />
+                <input type="date" value={takenOn} onChange={(e) => setTakenOn(e.target.value)} className="mt-1.5 h-12 w-full rounded-xl border border-hairline bg-paper px-3.5 outline-none transition-colors focus:border-survey focus:ring-4 focus:ring-survey-tint" />
                 <span className="mt-1 block text-xs text-steel">Leave empty for today. Set an earlier date to add an older photo.</span>
               </label>
               <label className="flex items-start gap-2 sm:col-span-2">
@@ -216,38 +218,48 @@ export function NewScan() {
           </details>
         </div>
 
-        <div className="space-y-4 lg:sticky lg:top-6">
+        <div className="space-y-4 lg:sticky lg:top-24">
           <Panel>
             <h2 className="font-semibold">For an accurate reading</h2>
             <div className="mt-4 flex gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/api/markers/aruco.png?size_mm=50&dpi=150" alt="The StructScan marker" className="size-20 shrink-0 rounded border border-hairline bg-paper object-contain p-1" />
-              <ol className="list-decimal space-y-1.5 pl-4 text-sm">
+              <img src="/api/markers/aruco.png?size_mm=50&dpi=150" alt="The StructScan marker" className="size-20 shrink-0 rounded-xl border border-hairline bg-paper object-contain p-1.5" />
+              <ol className="list-decimal space-y-2 pl-4 text-sm leading-snug">
                 <li>Tape the marker flat on the wall, right next to the crack, with its edges level.</li>
                 <li>Hold the phone parallel to the wall, about 30 cm away.</li>
                 <li>Keep both the marker and the whole crack in the frame.</li>
               </ol>
             </div>
-            <a href="/api/markers/aruco.png?size_mm=50&dpi=300" target="_blank" rel="noreferrer" className="mt-4 inline-block text-sm font-semibold text-survey hover:underline">
+            <a href="/api/markers/aruco.png?size_mm=50&dpi=300" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm -ml-3 mt-4">
               Print the marker
             </a>
-            <p className="mt-1 text-xs text-steel">Print at 100% scale and check that the black square measures 50 mm.</p>
+            <p className="mt-1 text-sm text-steel">Print at 100% scale and check that the black square measures 50 mm.</p>
           </Panel>
 
           {error && (
-            <p role="alert" className="rounded-lg border-l-4 border-risk-critical bg-paper px-4 py-3 text-sm font-semibold text-risk-critical">{error}</p>
+            <p role="alert" className="rounded-2xl px-4 py-3 text-sm font-semibold text-risk-critical" style={{ background: "color-mix(in srgb, var(--risk-critical) 9%, white)" }}>{error}</p>
           )}
 
           <button
             type="submit"
             disabled={!canSubmit}
-            className="w-full rounded-lg bg-survey px-5 py-4 text-lg font-semibold text-paper hover:bg-survey/90 disabled:cursor-not-allowed disabled:bg-steel/40"
+            className="btn btn-primary btn-lg w-full py-4 text-lg"
           >
+            {busy && <span className="size-4 animate-spin rounded-full border-2 border-paper/30 border-t-paper" aria-hidden="true" />}
             {busy ? `${STAGES[stage]}…` : "Measure crack"}
           </button>
           {!file && <p className="text-center text-sm text-steel">Add a photo to continue.</p>}
         </div>
       </form>
     </div>
+  );
+}
+
+function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-3 text-lg font-semibold">
+      <span className="readout grid size-7 place-items-center rounded-full bg-graphite text-sm text-paper">{n}</span>
+      {children}
+    </h2>
   );
 }

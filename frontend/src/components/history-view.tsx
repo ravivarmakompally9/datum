@@ -29,12 +29,12 @@ export function HistoryView({ params }: { params: Promise<{ id: string; tag: str
       <BackLink href={`/buildings/${encodeURIComponent(building)}`}>Building</BackLink>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="wide text-3xl font-bold tracking-tight">{placeName(h.location_tag)}</h1>
+          <h1 className="wide text-[2rem] font-bold sm:text-[2.5rem]">{placeName(h.location_tag)}</h1>
           <p className="text-steel">{h.points.length} scans over {Math.round(t.days_covered)} days</p>
         </div>
         <Link
           href={`/scan?building=${encodeURIComponent(building)}&location=${encodeURIComponent(h.location_tag)}`}
-          className="rounded-md bg-graphite px-4 py-2 text-sm font-semibold text-paper hover:bg-graphite/90"
+          className="btn btn-primary btn-md"
         >
           Scan again
         </Link>
@@ -66,7 +66,7 @@ export function HistoryView({ params }: { params: Promise<{ id: string; tag: str
       <ol className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {[...h.points].reverse().map((p) => (
           <li key={p.scan_id}>
-            <Link href={`/scans/${p.scan_id}`} className="block overflow-hidden rounded-lg bg-paper shadow-[0_1px_0_var(--hairline)] hover:ring-2 hover:ring-survey">
+            <Link href={`/scans/${p.scan_id}`} className="block overflow-hidden surface !rounded-2xl hover:ring-2 hover:ring-survey">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.overlay_url} alt={`Scan from ${date(p.captured_at)}`} className="aspect-[3/2] w-full bg-graphite object-cover" loading="lazy" />
               <div className="flex items-center justify-between gap-2 px-3 py-2 text-sm">

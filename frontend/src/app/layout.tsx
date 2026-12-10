@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import Link from "next/link";
+import { SiteNav } from "@/components/site-nav";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1d2328",
+  themeColor: "#f1f2ef",
   width: "device-width",
   initialScale: 1,
 };
@@ -24,24 +25,23 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={archivo.variable}>
-      <body className="antialiased">
-        <header className="bg-graphite text-paper">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <Link href="/" className="flex items-center gap-3">
+      <body className="flex min-h-dvh flex-col antialiased">
+        <header className="sticky top-0 z-20 border-b border-hairline/70 bg-concrete/85 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+            <Link href="/" className="flex items-center gap-2.5" aria-label="StructScan home">
               <Mark />
-              <span className="wide text-lg font-semibold tracking-tight">StructScan</span>
+              <span className="wide text-[1.05rem] font-bold">StructScan</span>
             </Link>
-            <nav className="flex items-center gap-1 text-sm">
-              <Link href="/buildings" className="rounded-md px-3 py-2 text-paper/80 hover:bg-white/10 hover:text-paper">
-                Buildings
-              </Link>
-              <Link href="/scan" className="whitespace-nowrap rounded-md bg-paper px-3 py-2 font-semibold text-graphite hover:bg-slab">
-                Scan a crack
-              </Link>
-            </nav>
+            <SiteNav />
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-8 sm:px-6 sm:pt-10">{children}</main>
+        <footer className="border-t border-hairline/70">
+          <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-steel sm:flex-row sm:justify-between sm:px-6">
+            <p>StructScan is a triage aid. A licensed structural engineer must inspect before any decision about a building.</p>
+            <p className="shrink-0">Widths follow the BRE Digest 251 damage scale.</p>
+          </div>
+        </footer>
       </body>
     </html>
   );
@@ -50,10 +50,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 /** A crack-monitor plate: cross-hairs with a crack running through. */
 function Mark() {
   return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-      <rect x="1" y="1" width="26" height="26" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.5" />
-      <path d="M14 4v20M4 14h20" stroke="currentColor" strokeWidth="1" opacity="0.5" />
-      <path d="M6 22l5-6 3 2 4-7 4-5" fill="none" stroke="#7fa3e6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <rect width="30" height="30" rx="9" fill="var(--graphite)" />
+      <path d="M15 6v18M6 15h18" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1" />
+      <path d="M8 22l4.5-5.5 3 2 3.5-6.5 3-3.5" fill="none" stroke="#7d9cf0" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

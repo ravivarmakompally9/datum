@@ -36,7 +36,7 @@ export function BuildingQueue() {
   return (
     <div className="mx-auto max-w-3xl">
       <div>
-        <h1 className="wide text-3xl font-bold tracking-tight sm:text-4xl">Who needs an engineer first</h1>
+        <h1 className="wide text-[2rem] font-bold sm:text-[2.5rem]">Who needs an engineer first</h1>
         <p className="mt-2 max-w-prose text-steel">
           {urgent > 0
             ? `${urgent} of ${ranked.length} buildings need a structural engineer. ${widening} ${widening === 1 ? "crack is" : "cracks are"} widening.`
@@ -44,13 +44,13 @@ export function BuildingQueue() {
         </p>
 
         {ranked.length === 0 ? (
-          <div className="mt-8 rounded-xl border border-dashed border-hairline bg-paper p-8 text-center">
+          <div className="mt-8 rounded-[22px] border border-dashed border-hairline bg-paper p-8 text-center">
             <p className="font-semibold">No buildings yet</p>
             <p className="mt-1 text-steel">Scan your first crack to start monitoring a building.</p>
-            <Link href="/scan" className="mt-4 inline-block rounded-md bg-graphite px-4 py-2 font-semibold text-paper">Scan a crack</Link>
+            <Link href="/scan" className="btn btn-primary btn-md mt-4">Scan a crack</Link>
           </div>
         ) : (
-          <ol className="mt-6 divide-y divide-hairline overflow-hidden rounded-xl bg-paper shadow-[0_1px_0_var(--hairline)]">
+          <ol className="mt-6 divide-y divide-hairline overflow-hidden surface">
             {ranked.map((b, i) => (
               <QueueRow key={b.id} rank={i + 1} building={b} histories={histories} />
             ))}
@@ -90,7 +90,7 @@ function QueueRow({ rank, building: b, histories }: { rank: number; building: Bu
             {[b.address, b.ward, age ? `${age} years old` : null].filter(Boolean).join(", ")}
           </p>
           {loc && (
-            <div className="mt-3 flex items-center justify-between gap-4 rounded-lg bg-slab px-3 py-2.5">
+            <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-slab px-4 py-3">
               <div className="min-w-0 text-sm">
                 <p className="font-semibold">{placeName(loc.location_tag)}</p>
                 <p>

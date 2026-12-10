@@ -3,16 +3,17 @@ import type { RiskLevel } from "@/lib/api";
 import { RISK_COLOR, RISK_LABEL } from "@/lib/format";
 
 export function RiskTag({ level, size = "md" }: { level: RiskLevel | null | undefined; size?: "sm" | "md" | "lg" }) {
-  const pad = size === "lg" ? "px-3 py-1.5 text-base" : size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-sm";
+  const pad = size === "lg" ? "px-3.5 py-1.5 text-[0.95rem]" : size === "sm" ? "px-2.5 py-0.5 text-xs" : "px-3 py-1 text-sm";
   if (!level) {
     return <span className={`inline-flex items-center rounded-full border border-hairline text-steel ${pad}`}>Not rated</span>;
   }
+  const color = RISK_COLOR[level];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-semibold text-paper ${pad}`}
-      style={{ background: RISK_COLOR[level] }}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${pad}`}
+      style={{ color, background: `color-mix(in srgb, ${color} 11%, white)` }}
     >
-      <span className="size-1.5 rounded-full bg-paper/90" aria-hidden="true" />
+      <span className="size-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
       {RISK_LABEL[level]} risk
     </span>
   );
@@ -29,10 +30,10 @@ export function Loading({ label = "Loading" }: { label?: string }) {
 
 export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="my-8 rounded-lg border border-risk-critical/40 bg-paper p-5" role="alert">
+    <div className="surface my-8 p-6" role="alert">
       <p className="font-semibold text-risk-critical">{message}</p>
       {onRetry && (
-        <button onClick={onRetry} className="mt-3 rounded-md border border-hairline px-3 py-1.5 text-sm hover:bg-slab">
+        <button onClick={onRetry} className="btn btn-secondary btn-sm mt-3">
           Try again
         </button>
       )}
@@ -42,7 +43,7 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
 
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 text-sm text-steel hover:text-graphite">
+    <Link href={href} className="inline-flex items-center gap-1.5 text-sm font-medium text-steel hover:text-graphite">
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
         <path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" />
       </svg>
@@ -52,5 +53,5 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
 }
 
 export function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-xl bg-paper p-5 shadow-[0_1px_0_var(--hairline)] sm:p-6 ${className}`}>{children}</section>;
+  return <section className={`surface p-5 sm:p-6 ${className}`}>{children}</section>;
 }

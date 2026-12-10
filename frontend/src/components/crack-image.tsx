@@ -13,7 +13,7 @@ export function CrackImage({ scan, selected, onSelect }: {
   const label = Math.max(14, Math.round(Math.max(w, h) / 70));
 
   return (
-    <div className="relative overflow-hidden rounded-xl bg-graphite">
+    <div className="relative overflow-hidden rounded-[14px] bg-graphite">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={scan.image.rectified_url} alt="Photo of the wall, corrected to face-on" className="block h-auto w-full" />
       <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full" role="group" aria-label="Detected cracks">

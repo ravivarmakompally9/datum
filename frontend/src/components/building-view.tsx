@@ -32,7 +32,7 @@ export function BuildingView({ params }: { params: Promise<{ id: string }> }) {
       <BackLink href="/buildings">All buildings</BackLink>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="wide text-3xl font-bold tracking-tight sm:text-4xl">{b.name}</h1>
+          <h1 className="wide text-[2rem] font-bold sm:text-[2.5rem]">{b.name}</h1>
           <p className="mt-1 text-steel">
             {[b.address, b.ward, b.year_built ? `built ${b.year_built} (${age} years)` : null].filter(Boolean).join(", ")}
           </p>
@@ -45,15 +45,15 @@ export function BuildingView({ params }: { params: Promise<{ id: string }> }) {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Monitored cracks ({locations.length})</h2>
-        <Link href={`/scan?building=${encodeURIComponent(b.id)}`} className="rounded-md bg-graphite px-4 py-2 text-sm font-semibold text-paper hover:bg-graphite/90">
+        <Link href={`/scan?building=${encodeURIComponent(b.id)}`} className="btn btn-primary btn-md">
           Scan a crack here
         </Link>
       </div>
 
       {locations.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-paper p-6 text-steel">No scans yet. Scan a crack to start tracking it.</p>
+        <p className="mt-4 surface p-6 text-steel">No scans yet. Scan a crack to start tracking it.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-hairline overflow-hidden rounded-xl bg-paper shadow-[0_1px_0_var(--hairline)]">
+        <ul className="mt-4 divide-y divide-hairline overflow-hidden surface">
           {locations.map((l) => {
             const h = hist[l.location_tag];
             const series = h?.points.map((p) => p.max_width_mm).filter((v): v is number => v != null) ?? [];

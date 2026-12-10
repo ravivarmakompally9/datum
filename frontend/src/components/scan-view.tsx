@@ -21,24 +21,56 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
   const measured = scan.scale.source !== "none";
   const isWidest = crack?.id === 1;
 
+  const crackTable = scan.cracks.length > 1 && (
+    <Panel className="mt-5 overflow-x-auto">
+              <h2 className="font-semibold">All cracks in this photo</h2>
+              <table className="mt-3 w-full min-w-[480px] text-sm">
+                <thead className="text-left text-steel">
+                  <tr><th className="py-2 font-normal">Crack</th><th className="font-normal">Widest</th><th className="font-normal">Typical</th><th className="font-normal">Length</th><th className="font-normal">Damage category</th><th className="font-normal">Confidence</th></tr>
+                </thead>
+                <tbody>
+                  {scan.cracks.map((c) => (
+                    <tr
+                      key={c.id}
+                      onClick={() => setSelected(c.id)}
+                      className={`cursor-pointer border-t border-hairline ${c.id === crack?.id ? "bg-survey-tint" : "hover:bg-slab"}`}
+                    >
+                      <td className="py-2 font-semibold">{c.id}</td>
+                      <td>{c.width_max_mm != null ? mm(c.width_max_mm) : `${c.width_max_px} px`}</td>
+                      <td>{mm(c.width_median_mm)}</td>
+                      <td>{c.length_mm != null ? `${c.length_mm.toFixed(0)} mm` : `${c.length_px.toFixed(0)} px`}</td>
+                      <td>{c.category_label ?? "–"}</td>
+                      <td>{Math.round(c.confidence * 100)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Panel>
+  );
+
   return (
     <div>
       <BackLink href={`/buildings/${scan.building_id}`}>Building</BackLink>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="wide text-3xl font-bold tracking-tight">{placeName(scan.location_tag)}</h1>
-          <p className="text-steel">Scanned {date(scan.captured_at)}</p>
+          <h1 className="wide text-[2rem] font-bold sm:text-[2.5rem]">{placeName(scan.location_tag)}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+            {scan.risk && <RiskTag level={scan.risk.level} />}
+            <span className="text-steel">
+              {scan.risk ? `${RISK_ACTION[scan.risk.level]}. ` : ""}Scanned {date(scan.captured_at)}
+            </span>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {(scan.stages?.length ?? 0) > 0 && (
-            <Link href={`/scans/${scan.id}/pipeline`} className="rounded-md border border-survey bg-survey-tint px-3 py-2 text-sm font-semibold text-survey hover:bg-survey-tint/70">
+            <Link href={`/scans/${scan.id}/pipeline`} className="btn btn-md bg-survey-tint text-survey hover:bg-[#dce6fb]">
               How it was measured
             </Link>
           )}
-          <Link href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}`} className="rounded-md border border-hairline bg-paper px-3 py-2 text-sm font-semibold hover:bg-slab">
+          <Link href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}`} className="btn btn-secondary btn-md">
             Crack history
           </Link>
-          <Link href={`/scan?building=${encodeURIComponent(scan.building_id)}&location=${encodeURIComponent(scan.location_tag)}`} className="rounded-md bg-graphite px-3 py-2 text-sm font-semibold text-paper hover:bg-graphite/90">
+          <Link href={`/scan?building=${encodeURIComponent(scan.building_id)}&location=${encodeURIComponent(scan.location_tag)}`} className="btn btn-primary btn-md">
             Scan again
           </Link>
         </div>
@@ -47,21 +79,23 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
       {scan.warnings.length > 0 && (
         <ul className="mt-5 space-y-2">
           {scan.warnings.map((w) => (
-            <li key={w.code} className="rounded-lg border-l-4 border-risk-medium bg-paper px-4 py-3 text-sm">
+            <li key={w.code} className="flex gap-3 rounded-2xl px-4 py-3 text-sm" style={{ background: "color-mix(in srgb, var(--risk-medium) 10%, white)" }}>
+              <span className="mt-1.5 size-2 shrink-0 rounded-full bg-risk-medium" aria-hidden="true" />
               {w.message}
             </li>
           ))}
         </ul>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         <div>
           <CrackImage scan={scan} selected={crack?.id ?? null} onSelect={setSelected} />
-          <p className="mt-2 text-xs text-steel">
+          <p className="mt-2.5 text-sm text-steel">
             {measured
               ? `Corrected to face-on using the ${scan.scale.reference_size_mm} mm ${scan.scale.source === "aruco" ? "marker (dashed)" : "coin"}. Tap a crack to see its measurements.`
               : "No scale marker found, so this photo is shown as taken."}
           </p>
+          <div className="hidden lg:block">{crackTable}</div>
         </div>
 
         <div className="space-y-4">
@@ -131,32 +165,7 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
 
-      {scan.cracks.length > 1 && (
-        <Panel className="mt-6 overflow-x-auto">
-          <h2 className="font-semibold">All cracks in this photo</h2>
-          <table className="mt-3 w-full min-w-[520px] text-sm">
-            <thead className="text-left text-steel">
-              <tr><th className="py-2 font-normal">Crack</th><th className="font-normal">Widest</th><th className="font-normal">Typical</th><th className="font-normal">Length</th><th className="font-normal">Damage category</th><th className="font-normal">Confidence</th></tr>
-            </thead>
-            <tbody>
-              {scan.cracks.map((c) => (
-                <tr
-                  key={c.id}
-                  onClick={() => setSelected(c.id)}
-                  className={`cursor-pointer border-t border-hairline ${c.id === crack?.id ? "bg-survey-tint" : "hover:bg-slab"}`}
-                >
-                  <td className="py-2 font-semibold">{c.id}</td>
-                  <td>{c.width_max_mm != null ? mm(c.width_max_mm) : `${c.width_max_px} px`}</td>
-                  <td>{mm(c.width_median_mm)}</td>
-                  <td>{c.length_mm != null ? `${c.length_mm.toFixed(0)} mm` : `${c.length_px.toFixed(0)} px`}</td>
-                  <td>{c.category_label ?? "–"}</td>
-                  <td>{Math.round(c.confidence * 100)}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Panel>
-      )}
+      <div className="lg:hidden">{crackTable}</div>
 
       <p className="mt-6 text-xs text-steel">
         {measured

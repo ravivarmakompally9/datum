@@ -73,7 +73,7 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
     return (
       <div>
         <BackLink href={resultHref}>Result</BackLink>
-        <p className="mt-6 rounded-xl bg-paper p-6 text-steel">
+        <p className="mt-6 surface p-6 text-steel">
           This scan was made before StructScan recorded its steps. Scan the crack again to see how it is measured.
         </p>
       </div>
@@ -89,25 +89,25 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
       <button
         onClick={() => { setPlaying(false); go(index - 1); }}
         disabled={index === 0}
-        className="rounded-md border border-hairline bg-paper px-3 py-2 text-sm font-semibold hover:bg-slab disabled:opacity-40"
+        className="btn btn-secondary btn-md disabled:opacity-40"
       >
         Previous
       </button>
       <button
         onClick={() => { setPlaying((p) => !p); setTick((t) => t + 1); }}
-        className="w-[4.5rem] rounded-md border border-hairline bg-paper px-3 py-2 text-sm font-semibold hover:bg-slab"
+        className="w-[4.5rem] btn btn-secondary btn-md"
       >
         {playing ? "Pause" : "Play"}
       </button>
       {index < last ? (
         <button
           onClick={() => { setPlaying(false); go(index + 1); }}
-          className="rounded-md bg-graphite px-4 py-2 text-sm font-semibold text-paper hover:bg-graphite/90"
+          className="btn btn-primary btn-md"
         >
-          Next<span className="hidden sm:inline"> step</span>
+          <span>Next<span className="hidden sm:inline"> step</span></span>
         </button>
       ) : (
-        <Link href={resultHref} className="rounded-md bg-survey px-4 py-2 text-sm font-semibold text-paper hover:bg-survey/90">
+        <Link href={resultHref} className="btn btn-md bg-survey text-paper hover:bg-[#2248bd]">
           Result
         </Link>
       )}
@@ -126,7 +126,7 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="flex items-center gap-2">
           <div className="hidden lg:block">{controls}</div>
-          <Link href={resultHref} className="rounded-md px-3 py-2 text-sm font-semibold text-survey hover:bg-survey-tint">
+          <Link href={resultHref} className="btn btn-ghost btn-md">
             Skip to result
           </Link>
         </div>
@@ -148,7 +148,7 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
                 onClick={() => { setPlaying(false); go(i); }}
                 aria-current={on ? "step" : undefined}
                 aria-label={`Step ${i + 1}: ${s.title}`}
-                className="relative flex w-full flex-col items-center gap-1 rounded-md pb-1"
+                className="relative z-10 flex w-full flex-col items-center gap-1 rounded-xl pb-1"
               >
                 <span
                   className={`readout grid size-6 place-items-center rounded-full text-xs ${
@@ -170,7 +170,7 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
         })}
       </ol>
 
-      <section className="mt-3 overflow-hidden rounded-xl bg-paper shadow-[0_1px_0_var(--hairline)]" aria-live="polite">
+      <section className="mt-3 overflow-hidden surface" aria-live="polite">
         <div className="h-1 bg-slab">
           {playing && (
             <div
@@ -198,7 +198,7 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
             <div>
               <p className="leading-relaxed lg:text-[0.95rem]">{stage.summary}</p>
               {stage.key === "width" && !!stage.details?.profile && (
-                <figure className="mt-3 rounded-lg border border-hairline px-2 pt-2">
+                <figure className="mt-3 rounded-2xl border border-hairline px-2 pt-2">
                   <WidthProfileChart profile={stage.details.profile as WidthProfile} />
                   <figcaption className="sr-only">
                     Darkness measured straight across the widest point. The width is read where the dip crosses half
@@ -207,7 +207,7 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
                 </figure>
               )}
               {stage.metrics.length > 0 && (
-                <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 border-t border-hairline pt-3 text-sm">
+                <dl className={`mt-3 grid grid-cols-2 gap-x-5 gap-y-2 border-t border-hairline pt-3 text-sm ${stage.metrics.length === 3 ? "lg:grid-cols-3" : ""}`}>
                   {stage.metrics.map((m) => (
                     <div key={m.label}>
                       <dt className="text-steel">{m.label}</dt>
@@ -246,8 +246,8 @@ function StageVisual({ stage, stages, scan }: { stage: Stage; stages: Stage[]; s
 
   return (
     <div
-      className="relative aspect-[3/2] w-full overflow-hidden rounded-lg bg-graphite"
-      style={{ maxHeight: "max(240px, calc(100vh - 330px))" }}
+      className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl bg-graphite"
+      style={{ maxHeight: "max(240px, calc(100vh - 350px))" }}
     >
       {/* Every step's picture is stacked and cross-faded, which also preloads them all. */}
       {stages.map((s) =>
@@ -273,7 +273,7 @@ function CompareVisual({ stage, scan }: { stage: Stage; scan: Scan }) {
     | null;
   if (!d) {
     return (
-      <div className="grid aspect-[3/1] place-items-center rounded-lg border border-dashed border-hairline bg-slab p-6 text-center text-steel">
+      <div className="grid aspect-[3/1] place-items-center rounded-2xl border border-dashed border-hairline bg-slab p-6 text-center text-steel">
         First scan of this spot. The next scan will be compared with this one.
       </div>
     );
@@ -283,7 +283,7 @@ function CompareVisual({ stage, scan }: { stage: Stage; scan: Scan }) {
     <div className="grid grid-cols-2 gap-3">
       <Thumb url={d.previous_overlay_url} caption={`${Math.round(d.days)} days earlier`} value={`${d.previous_max_width_mm} mm`} />
       <Thumb url={scan.image.overlay_url} caption="This scan" value={`${d.max_width_mm} mm`} />
-      <div className="col-span-2 rounded-lg bg-slab py-3 text-center">
+      <div className="col-span-2 rounded-2xl bg-slab py-3 text-center">
         <p className={`readout text-4xl ${grew ? "text-risk-critical" : ""}`}>
           {d.change_mm == null ? "–" : `${d.change_mm > 0 ? "+" : ""}${d.change_mm.toFixed(2)}`}
           <span className="ml-1 text-base font-semibold text-steel">mm</span>
@@ -296,7 +296,7 @@ function CompareVisual({ stage, scan }: { stage: Stage; scan: Scan }) {
 
 function Thumb({ url, caption, value }: { url: string; caption: string; value: string }) {
   return (
-    <figure className="overflow-hidden rounded-lg border border-hairline">
+    <figure className="overflow-hidden rounded-2xl border border-hairline">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt={caption} className="aspect-[3/2] w-full bg-graphite object-contain" />
       <figcaption className="flex flex-col px-3 py-2 text-sm sm:flex-row sm:justify-between sm:gap-2">
@@ -310,10 +310,10 @@ function Thumb({ url, caption, value }: { url: string; caption: string; value: s
 function RiskVisual({ stage }: { stage: Stage }) {
   const d = stage.details as { level: RiskLevel; reasons: string[] } | null;
   if (!d) {
-    return <div className="rounded-lg border border-dashed border-hairline bg-slab p-6 text-steel">No risk level for this photo.</div>;
+    return <div className="rounded-2xl border border-dashed border-hairline bg-slab p-6 text-steel">No risk level for this photo.</div>;
   }
   return (
-    <div className="rounded-lg border border-hairline p-5">
+    <div className="rounded-2xl border border-hairline p-5">
       <div className="flex flex-wrap items-center gap-3">
         <RiskTag level={d.level} size="lg" />
         <span className="text-lg font-semibold">{RISK_ACTION[d.level]}</span>
