@@ -50,7 +50,7 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div>
-      <BackLink href={`/buildings/${scan.building_id}`}>Building</BackLink>
+      <BackLink href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}`}>Crack history</BackLink>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="wide text-[2rem] font-bold sm:text-[2.5rem]">{placeName(scan.location_tag)}</h1>
@@ -75,10 +75,7 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
               View in 3D
             </Link>
           )}
-          <Link href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}`} className="btn btn-secondary btn-md">
-            Crack history
-          </Link>
-          <Link href={`/scan?building=${encodeURIComponent(scan.building_id)}&location=${encodeURIComponent(scan.location_tag)}`} className="btn btn-primary btn-md">
+          <Link href={`/scan?building=${encodeURIComponent(scan.building_id)}&location=${encodeURIComponent(scan.location_tag)}`} className="btn btn-primary btn-md col-span-2">
             Scan again
           </Link>
         </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { CameraIcon } from "./site-nav";
+import { CameraIcon, sectionOf } from "./site-nav";
 
 /** Phone-only bottom navigation, like a native app. Hidden on the scan form, which has its own action bar. */
 export function TabBar() {
@@ -17,8 +17,8 @@ export function TabBar() {
 function Tabs() {
   const path = usePathname();
   if (path === "/scan") return null;
-  const home = path === "/";
-  const buildings = path.startsWith("/buildings");
+  const home = sectionOf(path) === "home";
+  const buildings = sectionOf(path) === "buildings";
 
   return (
     <nav

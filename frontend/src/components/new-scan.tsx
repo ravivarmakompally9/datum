@@ -7,7 +7,7 @@ import { placeName } from "@/lib/format";
 import { CameraIcon } from "./site-nav";
 import { SlowNote } from "./slow-note";
 import { useApi } from "@/lib/use-api";
-import { Panel } from "./ui";
+import { BackLink, Panel } from "./ui";
 
 const NEW = "__new__";
 const STAGES = ["Uploading the photo", "Measuring on the server"];
@@ -34,6 +34,12 @@ export function NewScan() {
   const router = useRouter();
   const params = useSearchParams();
   const { data: buildings } = useApi<Building[]>("/buildings");
+  const fromBuilding = params.get("building"), fromLocation = params.get("location");
+  const from = fromBuilding && fromLocation
+    ? { href: `/buildings/${encodeURIComponent(fromBuilding)}/locations/${encodeURIComponent(fromLocation)}`, label: "Crack history" }
+    : fromBuilding
+      ? { href: `/buildings/${encodeURIComponent(fromBuilding)}`, label: "Building" }
+      : { href: "/", label: "Home" };
 
   const [chosenBuilding, setBuildingId] = useState(params.get("building") ?? "");
   const [newName, setNewName] = useState("");
@@ -101,7 +107,7 @@ export function NewScan() {
       if (coin) fd.append("scale_mode", "coin");
       if (takenOn) fd.append("captured_at", `${takenOn}T10:00:00+05:30`);
       const scan = await api<Scan>("/scans", { method: "POST", body: fd });
-      router.push(`/scans/${scan.id}/pipeline?autoplay=1`);
+      router.replace(`/scans/${scan.id}/pipeline?autoplay=1`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
       setBusy(false);
@@ -110,7 +116,8 @@ export function NewScan() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="wide text-[1.9rem] font-bold sm:text-[2.6rem]">Scan a crack</h1>
+      {from && <BackLink href={from.href}>{from.label}</BackLink>}
+      <h1 className={`wide text-[1.9rem] font-bold sm:text-[2.6rem] ${from ? "mt-2" : ""}`}>Scan a crack</h1>
       <p className="mt-2 max-w-[38rem] leading-relaxed text-steel sm:text-lg">
         Photograph the crack with the printed marker beside it. Datum measures its width in millimetres and compares it with earlier scans of the same spot.
       </p>

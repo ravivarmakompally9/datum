@@ -50,7 +50,7 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
     if (!playing || stages.length === 0) return;
     const t = setTimeout(() => {
       if (index < last) go(index + 1);
-      else if (autoplayed.current) router.push(resultHref);
+      else if (autoplayed.current) router.replace(resultHref);
       else setPlaying(false);
     }, index === last ? STEP_MS + 1500 : STEP_MS);
     return () => clearTimeout(t);

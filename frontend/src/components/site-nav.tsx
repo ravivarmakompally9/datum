@@ -4,10 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
+/** Which top-level section a page belongs to. A scan result and its steps sit under Buildings. */
+export function sectionOf(path: string): "home" | "buildings" | "scan" | null {
+  if (path === "/") return "home";
+  if (path === "/scan") return "scan";
+  if (path.startsWith("/buildings") || path.startsWith("/scans/")) return "buildings";
+  return null;
+}
+
 const LINKS = [
-  { href: "/buildings", label: "Buildings", match: (p: string) => p.startsWith("/buildings") },
-  { href: "/scan", label: "Scan a crack", match: (p: string) => p === "/scan" },
-];
+  { href: "/buildings", label: "Buildings", section: "buildings" },
+  { href: "/scan", label: "Scan a crack", section: "scan" },
+] as const;
 
 export function SiteNav() {
   return (
@@ -25,7 +33,7 @@ function NavLinks({ path }: { path: string }) {
   return (
     <nav className="hidden items-center gap-7 sm:flex" aria-label="Main">
       {LINKS.map((l) => {
-        const on = l.match(path);
+        const on = sectionOf(path) === l.section;
         return (
           <Link
             key={l.href}
