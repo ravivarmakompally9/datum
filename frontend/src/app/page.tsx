@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { Hero3D } from "@/components/hero-3d/hero-3d";
+import { TopologyMesh } from "@/components/topology-mesh";
+import { RiskTag } from "@/components/ui";
+import { mm } from "@/lib/format";
+import sample from "@/lib/sample.json";
 import { PipelineReel } from "@/components/pipeline-reel";
 import { Reveal } from "@/components/reveal";
 import { SampleResult } from "@/components/sample-result";
@@ -7,6 +10,8 @@ import { CameraIcon } from "@/components/site-nav";
 
 const DEMO = "/buildings/sai-niwas-b/locations/stair-left-wall";
 const MARKER = "/api/markers/aruco.png?size_mm=50&dpi=300";
+const WIDEST = Math.max(...sample.scan.cracks.map((c) => c.width_max_mm ?? 0));
+const RISK = sample.scan.risk?.level as Parameters<typeof RiskTag>[0]["level"];
 
 const STEPS = [
   { title: "Stick the marker beside the crack", body: "The printed 50 mm square gives the photo its real-world scale." },
@@ -43,7 +48,16 @@ export default function Home() {
               </a>
             </p>
           </div>
-          <Hero3D />
+          <div className="relative flex flex-col">
+            <TopologyMesh className="order-2" />
+            <div className="glass order-1 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:absolute sm:left-2 sm:top-4 sm:justify-start">
+              <div>
+                <p className="text-xs text-steel">Sample scan, widest crack</p>
+                <p className="text-lg font-semibold tracking-[-0.02em]">{mm(WIDEST)}</p>
+              </div>
+              <RiskTag level={RISK} />
+            </div>
+          </div>
         </div>
       </section>
 

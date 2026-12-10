@@ -126,23 +126,6 @@ h1, h2, h3 { text-wrap: balance; }
   to { width: 100%; }
 }
 
-/* Home hero: labels that appear as the scan reaches them */
-.hero-pin {
-  opacity: 0;
-  transition: opacity 300ms ease;
-}
-.hero-pin[data-shown="1"] { opacity: 1; }
-.hero-stage::before {
-  content: "";
-  position: absolute;
-  inset: 4% 2% 0;
-  z-index: -1;
-  border-radius: 32px;
-  background:
-    radial-gradient(60% 55% at 55% 45%, rgb(109 61 242 / 0.16), transparent 70%),
-    radial-gradient(35% 40% at 20% 70%, rgb(214 120 255 / 0.12), transparent 70%);
-}
-
 /* One orchestrated entrance for the hero text */
 @keyframes rise {
   from { opacity: 0; transform: translateY(14px); }
