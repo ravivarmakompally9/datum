@@ -21,15 +21,15 @@ export default function Home() {
     <div className="home-pages">
       <section className="hero-panel home-page flex">
         <TopologyMesh fill className="absolute inset-0" />
-        <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-6xl flex-col px-5 pt-10 sm:px-6 sm:pt-16 lg:justify-center lg:pb-16 lg:pt-0">
-          <div className="pointer-events-auto max-w-[34rem]">
-            <h1 className="rise text-[2.1rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem]">
+        <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-6xl flex-col px-5 pt-10 sm:px-6 sm:pt-16 md:justify-center md:pb-16 md:pt-0">
+          <div className="pointer-events-auto max-w-[34rem] md:max-w-[25rem] lg:max-w-[34rem]">
+            <h1 className="rise text-[2.1rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem] md:text-[2.75rem] lg:text-[3.5rem]">
               Measure wall cracks in millimetres from one photo
             </h1>
             <p className="rise rise-2 mt-4 text-lg leading-relaxed text-steel sm:mt-5">
               Scan a crack once a month and see whether it is growing<span className="hidden sm:inline">, and when to call a structural engineer</span>.
             </p>
-            <div className="rise rise-3 mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+            <div className="rise rise-3 mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row md:flex-col lg:flex-row">
               <Link href="/scan" className="btn btn-primary btn-lg">
                 <CameraIcon size={18} />
                 Scan a crack

@@ -167,15 +167,15 @@ export function TopologyMesh({ className = "", fill = false }: { className?: str
       const ry = -0.22 + (reduced ? 0 : Math.sin(t * 0.32) * 0.38) + pointer.x * 0.3; // rocks, never edge-on
       const rx = -0.82 + (reduced ? 0 : Math.sin(t * 0.21) * 0.08) + pointer.y * 0.12; // looking down onto the mesh
       const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
-      const wide = w >= 1024;
+      const wide = w >= 768;
       const scale = fill
         ? wide
-          ? Math.min(w * 0.17, h * 0.3)
+          ? Math.min(w * (w >= 1024 ? 0.17 : 0.155), h * 0.3)
           : Math.min(w * 0.3, h * 0.17)
         : w < 520
           ? Math.min(w * 0.3, h * 0.4)
           : Math.min(w * 0.24, h * 0.31); // larger on phones
-      const ox = fill && wide ? w * 0.72 : w / 2;
+      const ox = fill && wide ? w * (w >= 1024 ? 0.72 : 0.745) : w / 2;
       const oy = fill && !wide ? h * 0.66 : h / 2;
       const cam = 4.6;
 
