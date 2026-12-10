@@ -192,7 +192,7 @@ function Viewer({ frames, start, back, place }: { frames: Frame[]; start: number
                       <button
                         onClick={() => { setPlaying(false); setIdx(i); }}
                         aria-current={i === idx}
-                        className={`w-full rounded-lg border px-2 py-2 text-left transition-colors ${i === idx ? "border-graphite bg-graphite text-paper" : "border-hairline hover:bg-slab"}`}
+                        className={`w-full rounded-lg border px-2 py-2 text-left transition-colors ${i === idx ? "border-survey bg-survey text-white" : "border-hairline hover:bg-slab"}`}
                       >
                         <span className={`block text-xs ${i === idx ? "text-paper/70" : "text-steel"}`}>{shortDate(fr.scan.captured_at)}</span>
                         <span className="mt-0.5 flex items-center gap-1.5 font-semibold">
@@ -212,7 +212,7 @@ function Viewer({ frames, start, back, place }: { frames: Frame[]; start: number
               <span className="text-steel">Torch held flat to the wall</span>
             </span>
             <input type="range" min={0} max={360} value={light} onChange={(e) => setLight(+e.target.value)}
-              className="mt-3 w-full accent-[#0f141c]" aria-label="Light direction" />
+              className="mt-3 w-full accent-[#6d3df2]" aria-label="Light direction" />
           </label>
         </Panel>
 

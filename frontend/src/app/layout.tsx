@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#f5f1ff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={onest.variable}>
       <body className="flex min-h-dvh flex-col antialiased">
-        <header className="sticky top-0 z-20 border-b border-hairline bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <header className="sticky top-0 z-20 border-b border-white/70 bg-[#f5f1ff]/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
             <Link href="/" aria-label="StructScan home">
               <Logo />

@@ -23,7 +23,7 @@ function Tabs() {
   return (
     <nav
       aria-label="App"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-paper/95 pb-[env(safe-area-inset-bottom)] text-graphite backdrop-blur-md sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-white/70 bg-[#f5f1ff]/85 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] text-graphite backdrop-blur-md sm:hidden"
     >
       <div className="mx-auto grid h-16 max-w-md grid-cols-3 items-center">
         <Tab href="/" label="Home" on={home} icon={<HomeIcon filled={home} />} />

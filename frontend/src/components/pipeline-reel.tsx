@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Scan } from "@/lib/api";
 import sample from "@/lib/sample.json";
 
@@ -23,6 +23,7 @@ function lead(text: string): string {
 export function PipelineReel() {
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(true);
+  const swipeFrom = useRef<number | null>(null);
 
   useEffect(() => {
     // People who ask for reduced motion step through it themselves.
@@ -40,18 +41,41 @@ export function PipelineReel() {
   return (
     <div className="surface grid overflow-hidden lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
       <div className="border-b border-hairline p-3 sm:p-4 lg:border-b-0 lg:border-r">
-        <div className="relative aspect-[2016/672] overflow-hidden rounded-xl bg-void">
-          {STEPS.map((s, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={s.key}
-              src={s.image_url!}
-              alt={i === index ? `${s.title}: picture from this step` : ""}
-              aria-hidden={i !== index}
-              className="absolute inset-0 h-full w-full object-contain transition-opacity duration-500"
-              style={{ opacity: i === index ? 1 : 0 }}
-            />
-          ))}
+        <div
+          className="relative aspect-[2016/672] touch-pan-y select-none overflow-hidden rounded-2xl bg-void"
+          onPointerDown={(e) => (swipeFrom.current = e.clientX)}
+          onPointerUp={(e) => {
+            const from = swipeFrom.current;
+            swipeFrom.current = null;
+            if (from == null) return;
+            const dx = e.clientX - from;
+            if (Math.abs(dx) > 40) pick((index + (dx < 0 ? 1 : -1) + STEPS.length) % STEPS.length);
+          }}
+          aria-roledescription="carousel"
+        >
+          {STEPS.map((s, i) => {
+            const offset = i - index;
+            const near = Math.abs(offset) <= 1;
+            return (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={s.key}
+                src={s.image_url!}
+                alt={i === index ? `${s.title}: picture from this step` : ""}
+                aria-hidden={i !== index}
+                draggable={false}
+                className="absolute inset-0 h-full w-full object-contain"
+                style={{
+                  transform: `translateX(${offset * 100}%) scale(${offset === 0 ? 1 : 0.86})`,
+                  opacity: offset === 0 ? 1 : 0,
+                  transition: near ? "transform 650ms cubic-bezier(0.2,0.7,0.2,1), opacity 500ms ease" : "none",
+                }}
+              />
+            );
+          })}
+          <span className="pointer-events-none absolute bottom-2 right-3 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-medium text-graphite sm:hidden">
+            Swipe
+          </span>
         </div>
         <div className="px-1 pb-1 pt-4 sm:px-2">
           <p className="text-sm text-steel">Step {index + 1} of {STEPS.length}</p>
@@ -78,7 +102,7 @@ export function PipelineReel() {
               <button
                 onClick={() => pick(i)}
                 aria-current={on ? "step" : undefined}
-                className={`relative flex w-full items-center gap-3 overflow-hidden rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                className={`relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2 text-left text-sm transition-colors ${
                   on ? "bg-survey-tint font-medium text-graphite" : "text-steel hover:text-graphite"
                 }`}
               >

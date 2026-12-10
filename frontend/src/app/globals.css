@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
-/* Light theme: ink on white with one cobalt brand colour; risk levels keep their own colours. */
+/* Lilac light theme (after the reference shot): lilac page, frosted white cards, electric violet accent,
+   deep plum ink. Risk levels keep their own colours. */
 :root {
-  --concrete: #f7f8fa;      /* page */
-  --paper: #ffffff;         /* panels */
-  --slab: #f2f4f7;          /* quiet fills */
-  --hairline: #e4e7ec;
-  --void: #0b0e14;          /* frames behind photos and step pictures */
-  --graphite: #0f141c;      /* text and primary buttons */
-  --steel: #667085;         /* secondary text */
-  --survey: #3149ff;        /* brand: primary buttons, links, the scanning beam */
-  --survey-tint: #eef0ff;
-  --survey-deep: #1f2fd1;
+  --concrete: #f5f1ff;      /* page: clear lilac */
+  --paper: #ffffff;         /* cards */
+  --slab: #f1ebff;          /* quiet fills inside cards */
+  --hairline: #e6ddfb;
+  --void: #16112b;          /* frames behind photos and step pictures */
+  --graphite: #1d1838;      /* ink */
+  --steel: #5d5778;         /* secondary text */
+  --survey: #6d3df2;        /* electric violet: primary buttons, links, highlights */
+  --survey-tint: #efe8ff;
+  --survey-deep: #5426d9;
+  --glow: #b79cff;          /* rim light */
   --risk-low: #15803d;
   --risk-medium: #b45309;
   --risk-high: #c2410c;
@@ -29,6 +31,7 @@
   --color-survey: var(--survey);
   --color-survey-tint: var(--survey-tint);
   --color-survey-deep: var(--survey-deep);
+  --color-glow: var(--glow);
   --color-risk-low: var(--risk-low);
   --color-risk-medium: var(--risk-medium);
   --color-risk-high: var(--risk-high);
@@ -68,11 +71,20 @@ h1, h2, h3 { text-wrap: balance; }
   .surface {
     background: var(--paper);
     border: 1px solid var(--hairline);
-    border-radius: 16px;
+    border-radius: 22px;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -28px rgb(76 40 170 / 0.35);
+  }
+  /* Frosted glass, for cards that sit over the lilac hero */
+  .glass {
+    background: rgb(255 255 255 / 0.62);
+    border: 1px solid rgb(255 255 255 / 0.85);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 20px 44px -26px rgb(76 40 170 / 0.45);
   }
   .tile {
     background: var(--slab);
-    border-radius: 12px;
+    border-radius: 14px;
   }
 
   .btn {
@@ -80,19 +92,19 @@ h1, h2, h3 { text-wrap: balance; }
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 10px;
+    border-radius: 999px;
     font-weight: 500;
     white-space: nowrap;
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
-  .btn-primary { background: var(--survey); color: #fff; box-shadow: 0 6px 16px -8px rgb(49 73 255 / 0.7); }
+  .btn-primary { background: var(--survey); color: #fff; box-shadow: 0 10px 22px -10px rgb(109 61 242 / 0.75), 0 1px 0 rgb(255 255 255 / 0.25) inset; }
   .btn-primary:hover { background: var(--survey-deep); }
   .btn-secondary { background: var(--paper); border: 1px solid var(--hairline); color: var(--graphite); }
-  .btn-secondary:hover { border-color: #cfd4dc; background: var(--slab); }
+  .btn-secondary:hover { border-color: var(--glow); background: var(--survey-tint); }
   .btn-ghost { color: var(--survey); }
   .btn-ghost:hover { background: var(--survey-tint); }
-  .btn-md { padding: 0.625rem 1rem; font-size: 0.9375rem; }
-  .btn-lg { padding: 0.8125rem 1.375rem; font-size: 1rem; }
+  .btn-md { padding: 0.625rem 1.15rem; font-size: 0.9375rem; }
+  .btn-lg { padding: 0.875rem 1.6rem; font-size: 1rem; }
   .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.875rem; }
   .btn:disabled { opacity: 0.4; pointer-events: none; }
 }
@@ -127,8 +139,8 @@ h1, h2, h3 { text-wrap: balance; }
   z-index: -1;
   border-radius: 32px;
   background:
-    radial-gradient(60% 55% at 55% 45%, rgb(49 73 255 / 0.13), transparent 70%),
-    radial-gradient(35% 40% at 20% 70%, rgb(79 160 255 / 0.10), transparent 70%);
+    radial-gradient(60% 55% at 55% 45%, rgb(109 61 242 / 0.16), transparent 70%),
+    radial-gradient(35% 40% at 20% 70%, rgb(214 120 255 / 0.12), transparent 70%);
 }
 
 /* One orchestrated entrance for the hero text */
@@ -141,12 +153,54 @@ h1, h2, h3 { text-wrap: balance; }
 .rise-3 { animation-delay: 180ms; }
 .rise-4 { animation-delay: 270ms; }
 
-/* Sections ease in as they scroll into view, where the browser supports it */
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
+/* Scroll-in: content rises out of a slight 3D tilt, like a screen swinging into view */
+.reveal {
+  transform-origin: 50% 100%;
+  transition: opacity 800ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 800ms ease;
+}
+.reveal[data-in="0"] {
+  opacity: 0;
+  transform: perspective(1200px) translateY(48px) rotateX(14deg) scale(0.97);
+  filter: blur(6px);
 }
 
+/* Lilac hero stage with a violet rim light */
+.hero-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 36px;
+  background:
+    radial-gradient(70% 90% at 85% 10%, rgb(255 255 255 / 0.85), transparent 60%),
+    radial-gradient(60% 80% at 10% 100%, rgb(196 160 255 / 0.55), transparent 70%),
+    linear-gradient(135deg, #efe7ff 0%, #e4d8ff 55%, #f3ecff 100%);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 40px 80px -50px rgb(76 40 170 / 0.55), inset 0 0 0 1px rgb(183 156 255 / 0.25);
+}
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  inset: -20% -10%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 42%, rgb(255 255 255 / 0.55) 48%, transparent 54%);
+  animation: sheen 9s ease-in-out infinite;
+}
+@keyframes sheen {
+  0%, 100% { transform: translateX(-30%); }
+  50% { transform: translateX(30%); }
+}
+
+/* Horizontal swipe rows on phones */
+.swipe-row {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.swipe-row::-webkit-scrollbar { display: none; }
+.swipe-row > * { scroll-snap-align: start; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-panel::after { animation: none; }
+}

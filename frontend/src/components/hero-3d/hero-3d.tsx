@@ -74,7 +74,7 @@ export function Hero3D() {
   }
 
   return (
-    <div className="hero-stage relative lg:-mr-4">
+    <div className="hero-stage relative">
       <div
         ref={box}
         className={`relative aspect-[16/10] w-full transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
@@ -87,7 +87,7 @@ export function Hero3D() {
           </span>
         </div>
         <div ref={crackPin} data-shown="0" className="hero-pin pointer-events-none absolute -translate-x-1/2 -translate-y-full">
-          <span className="rounded-full bg-survey px-3 py-1.5 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(49,73,255,0.8)]">
+          <span className="rounded-full bg-survey px-3 py-1.5 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(109,61,242,0.8)]">
             {mm(widest.width_max_mm)}
           </span>
         </div>
@@ -99,7 +99,7 @@ export function Hero3D() {
       <div
         ref={readout}
         data-shown="0"
-        className="hero-pin mt-3 inline-flex items-center gap-3 rounded-xl sm:absolute sm:bottom-5 sm:left-5 sm:mt-0 border border-hairline bg-white/95 px-3.5 py-2.5 shadow-[0_12px_30px_-16px_rgba(15,20,28,0.35)] backdrop-blur"
+        className="hero-pin mt-3 inline-flex items-center gap-3 glass rounded-2xl px-4 py-3 sm:absolute sm:bottom-5 sm:left-5 sm:mt-0"
       >
         <div>
           <p className="text-xs text-steel">Widest crack</p>

@@ -56,7 +56,7 @@ export class CrackScene {
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.touchAction = "none";
     container.appendChild(this.renderer.domElement);
-    this.scene.background = new THREE.Color("#05080e");
+    this.scene.background = new THREE.Color("#16112b");
 
     // Working canvases: the shown month, crossfaded when the month changes.
     const first = frames[opts.start];

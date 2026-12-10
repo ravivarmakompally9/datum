@@ -14,8 +14,8 @@ export interface HeroInput {
 export interface Pin { x: number; y: number; shown: boolean }
 export type PinName = "marker" | "crack";
 
-const BRAND = new THREE.Color("#3149ff");
-const BEAM = new THREE.Color("#4f7bff");
+const BRAND = new THREE.Color("#6d3df2");
+const BEAM = new THREE.Color("#9b7bff");
 const CYCLE_MS = 8000;
 const SWEEP = { start: 900, end: 4300 }; // ms into a cycle
 const FADE = { start: 7300, end: 8000 };
@@ -65,7 +65,7 @@ export class HeroScene {
     container.appendChild(this.renderer.domElement);
 
     // Light: soft sky plus a low raking light from the left, which shows the crack grooves.
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xcfd6e6, 1.9));
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xd9ccff, 1.9));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(-260, 120, -40);
     this.scene.add(sun);
@@ -73,7 +73,7 @@ export class HeroScene {
     // Slab body
     const body = new THREE.Mesh(
       new THREE.BoxGeometry(this.W, SLAB_MM, this.H),
-      new THREE.MeshStandardMaterial({ color: 0xd5d9e0, roughness: 0.95 }),
+      new THREE.MeshStandardMaterial({ color: 0xe3dcf5, roughness: 0.95 }),
     );
     body.position.y = -SLAB_MM / 2 - 0.01;
     this.slab.add(body);
@@ -156,8 +156,8 @@ export class HeroScene {
     sh.width = sh.height = 128;
     const sg = sh.getContext("2d")!;
     const grad = sg.createRadialGradient(64, 64, 8, 64, 64, 64);
-    grad.addColorStop(0, "rgba(20,30,70,0.32)");
-    grad.addColorStop(1, "rgba(20,30,70,0)");
+    grad.addColorStop(0, "rgba(70,35,160,0.30)");
+    grad.addColorStop(1, "rgba(70,35,160,0)");
     sg.fillStyle = grad;
     sg.fillRect(0, 0, 128, 128);
     const shadow = new THREE.Mesh(

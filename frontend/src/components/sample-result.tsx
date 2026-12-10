@@ -60,7 +60,7 @@ export function SampleResult() {
                 <li key={h.date} className="flex h-full flex-col justify-end">
                   <span className="text-sm font-medium">{h.width.toFixed(2)}</span>
                   <span
-                    className={`mt-1 block rounded-md ${last ? "bg-survey" : "bg-[#cdd3ff]"}`}
+                    className={`mt-1 block rounded-md ${last ? "bg-survey" : "bg-[#d6c8ff]"}`}
                     style={{ height: `${Math.max(8, (h.width / max) * 70)}%` }}
                   />
                   <span className="mt-1.5 text-xs text-steel">{shortDate(h.date)}</span>
