@@ -5,9 +5,10 @@ import { useEffect, useRef } from "react";
 /*
  * A wireframe wall surface laid back in perspective, filling its parent and running off every edge.
  * It moves through four effects on its own: a crack that opens and closes, a rolling wave, a slow
- * twist, and a fluted column. The cursor presses into the grid, lights it and leaves ripples; a click moves to the next
- * effect with a shake. Lines fade where an element marked [data-mesh-quiet] sits, so text stays
- * readable. Plain 2D canvas, no libraries.
+ * twist, and a fluted column. Everything moves slowly: the view tilts gently toward the cursor and
+ * a soft dip in the surface drifts after it, both eased so fast mouse movement never jolts the
+ * grid. A click glides to the next effect. Lines fade where an element marked [data-mesh-quiet]
+ * sits, so text stays readable. Plain 2D canvas, no libraries.
  */
 
 const U = 120; // vertices along the wall
@@ -16,8 +17,9 @@ const XR = 2.7; // half-width of the surface, in surface units
 const YR = 2.75; // half-height: tall enough that the far edge stays off screen
 const SHADES = 12;
 const MAX_ALPHA = 0.62;
-const HOLD_MS = 6500; // time on each effect
-const MORPH_MS = 1700; // time to blend into the next
+const HOLD_MS = 9000; // time on each effect
+const MORPH_MS = 3200; // time to blend into the next
+const SPEED = 0.55; // slows every effect's own motion
 
 type Effect = (x: number, y: number, t: number, out: Float32Array, k: number) => void;
 
@@ -84,13 +86,10 @@ export function CrackField({ className = "", children }: { className?: string; c
     const tgt = new Float32Array(n * 3);
     const scr = new Float32Array(n * 3); // screen x, y and depth
     const quiet = new Float32Array(n); // 1 = full strength, lower near text
-    const glow = new Float32Array(n); // 0..1, near the cursor
     const crack = new Float32Array(U * 3); // the groove bottom, on screen
     const cpt = new Float32Array(3);
     const tmp = new Float32Array(3);
     const buckets: number[][] = Array.from({ length: SHADES }, () => []);
-    const LIT = 10;
-    const litBuckets: number[][] = Array.from({ length: LIT }, () => []);
     const gx = (i: number) => (i / (U - 1)) * 2 * XR - XR;
     const gy = (j: number) => (j / (V - 1)) * 2 * YR - YR;
 
@@ -136,9 +135,9 @@ export function CrackField({ className = "", children }: { className?: string; c
     ro.observe(wrap);
     const late = setTimeout(measure, 600); // after web fonts settle the text block
 
-    // Pointer: tilt follows it across the window; the press and glow follow it on the canvas.
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0, cx: -9999, cy: -9999, on: false, s: 0 };
-    const drops: { x: number; y: number; at: number }[] = [];
+    // Pointer: the tilt follows it across the window, and a soft dip trails it on the canvas.
+    // tx/ty and cx/cy are where it is; x/y and px/py are eased copies that glide after it.
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0, cx: -9999, cy: -9999, px: -9999, py: -9999, on: false, s: 0 };
     const onMove = (e: PointerEvent) => {
       pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
@@ -146,12 +145,9 @@ export function CrackField({ className = "", children }: { className?: string; c
       pointer.cx = e.clientX - box.left;
       pointer.cy = e.clientY - box.top;
       pointer.on = e.pointerType === "mouse" || e.pointerType === "pen";
-      // Drop a ripple every so often as the cursor travels.
-      const now = performance.now();
-      const last = drops[drops.length - 1];
-      if (pointer.on && (!last || (now - last.at > 90 && Math.hypot(pointer.cx - last.x, pointer.cy - last.y) > 70))) {
-        drops.push({ x: pointer.cx, y: pointer.cy, at: now });
-        if (drops.length > 8) drops.shift();
+      if (pointer.px < -9000) {
+        pointer.px = pointer.cx;
+        pointer.py = pointer.cy;
       }
     };
     const onLeave = (e: MouseEvent) => {
@@ -185,30 +181,28 @@ export function CrackField({ className = "", children }: { className?: string; c
 
     function frame(now: number) {
       raf = 0;
-      const t = reduced ? 0 : (now - t0) / 1000;
-      if (!reduced) {
-        if (next.current !== lastNext) {
-          lastNext = next.current;
-          advance(now);
-          for (let k = 2; k < n * 3; k += 3) vel[k] += (Math.random() - 0.5) * 0.18; // a shake, in depth only
-        } else if (now >= nextAt) advance(now);
+      const t = reduced ? 0 : ((now - t0) / 1000) * SPEED;
+      if (!reduced && (next.current !== lastNext || now >= nextAt)) {
+        lastNext = next.current;
+        advance(now);
       }
       mix = ease(Math.min(1, (now - switchedAt) / MORPH_MS));
       const crackWeight = (cur === 0 ? mix : 0) + (prev === 0 && mix < 1 ? 1 - mix : 0);
 
-      pointer.x += (pointer.tx - pointer.x) * 0.05;
-      pointer.y += (pointer.ty - pointer.y) * 0.05;
-      pointer.s += ((pointer.on && !reduced ? 1 : 0) - pointer.s) * 0.08;
+      pointer.x += (pointer.tx - pointer.x) * 0.018;
+      pointer.y += (pointer.ty - pointer.y) * 0.018;
+      pointer.px += (pointer.cx - pointer.px) * 0.035;
+      pointer.py += (pointer.cy - pointer.py) * 0.035;
+      pointer.s += ((pointer.on && !reduced ? 1 : 0) - pointer.s) * 0.02;
 
       const phone = w < 640;
-      const ry = (reduced ? 0 : Math.sin(t * 0.12) * 0.07) + pointer.x * 0.11;
-      const rx = (phone ? -0.78 : -0.96) + pointer.y * 0.07;
+      const ry = (reduced ? 0 : Math.sin(t * 0.12) * 0.07) + pointer.x * 0.07;
+      const rx = (phone ? -0.78 : -0.96) + pointer.y * 0.045;
       const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
       const scale = Math.max(w * 0.34, h * 0.5);
       const ox = w / 2, oy = h * (phone ? 0.3 : 0.4); // the crack runs above the text
       const cam = 4.6;
-      const reach = phone ? 120 : 220; // cursor radius, px
-      while (drops.length && now - drops[0].at > 2200) drops.shift();
+      const reach = phone ? 160 : 300; // radius of the dip, px
       const project = (x: number, y: number, z: number, out: Float32Array, k: number) => {
         const x1 = x * cy - z * sy;
         const z1 = x * sy + z * cy;
@@ -234,31 +228,18 @@ export function CrackField({ className = "", children }: { className?: string; c
         for (let i = 0; i < U; i++) {
           const v = j * U + i, k = v * 3;
           shapeAt(gx(i), gy(j), t, tgt, k);
-          // Press: vertices near the cursor (where they were last frame) sink into the wall.
-          let g = 0;
+          // A wide, shallow dip under the eased cursor position, so it drifts rather than snaps.
           if (pointer.s > 0.01) {
-            const d = Math.hypot(scr[k] - pointer.cx, scr[k + 1] - pointer.cy);
+            const d = Math.hypot(scr[k] - pointer.px, scr[k + 1] - pointer.py);
             if (d < reach) {
               const u = 1 - d / reach;
-              g = u * u * (3 - 2 * u) * pointer.s;
-              tgt[k + 2] += 0.42 * g;
+              tgt[k + 2] += 0.2 * u * u * (3 - 2 * u) * pointer.s;
             }
           }
-          // Ripples spreading out from where the cursor has been.
-          for (const r of drops) {
-            const age = (now - r.at) / 1000;
-            const dd = Math.hypot(scr[k] - r.x, scr[k + 1] - r.y) - age * 460;
-            if (dd > -90 && dd < 90) {
-              const amp = Math.exp(-1.9 * age) * Math.exp(-(dd * dd) / 2600);
-              tgt[k + 2] += 0.11 * amp;
-              g = Math.max(g, amp * 0.8);
-            }
-          }
-          glow[v] = g;
           for (let a = 0; a < 3; a++) {
             if (reduced) pos[k + a] = tgt[k + a];
             else {
-              vel[k + a] = (vel[k + a] + (tgt[k + a] - pos[k + a]) * 0.05) * 0.86;
+              vel[k + a] = (vel[k + a] + (tgt[k + a] - pos[k + a]) * 0.03) * 0.8; // damped: settles without bounce
               pos[k + a] += vel[k + a];
             }
           }
@@ -279,19 +260,12 @@ export function CrackField({ className = "", children }: { className?: string; c
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx!.clearRect(0, 0, w, h);
       for (const b of buckets) b.length = 0;
-      for (const b of litBuckets) b.length = 0;
       const off = (k: number, s: Float32Array = scr) => s[k] < -40 || s[k] > w + 40 || s[k + 1] < -40 || s[k + 1] > h + 40;
       const seg = (va: number, vb: number) => {
         const a = va * 3, b = vb * 3;
         if (off(a) && off(b)) return;
         const q = Math.min(quiet[va], quiet[vb]);
         const depthA = Math.max(0.06, Math.min(0.42, 0.3 - ((scr[a + 2] + scr[b + 2]) / 2) * 0.1));
-        const lit = (glow[va] + glow[vb]) * 0.5;
-        if (lit > 0.04) {
-          const la = Math.min(0.9, depthA + lit * 0.62) * Math.max(q, 0.35);
-          litBuckets[Math.min(LIT - 1, Math.floor((la / 0.9) * LIT))].push(a, b);
-          return;
-        }
         const alpha = Math.min(MAX_ALPHA, depthA * q);
         buckets[Math.min(SHADES - 1, Math.floor((alpha / MAX_ALPHA) * SHADES))].push(a, b);
       };
@@ -302,18 +276,6 @@ export function CrackField({ className = "", children }: { className?: string; c
       buckets.forEach((list, s) => {
         if (!list.length) return;
         ctx!.strokeStyle = `rgba(109, 61, 242, ${(((s + 0.5) / SHADES) * MAX_ALPHA).toFixed(3)})`;
-        ctx!.beginPath();
-        for (let m = 0; m < list.length; m += 2) {
-          ctx!.moveTo(scr[list[m]], scr[list[m] + 1]);
-          ctx!.lineTo(scr[list[m + 1]], scr[list[m + 1] + 1]);
-        }
-        ctx!.stroke();
-      });
-
-      ctx!.lineWidth = 1.35;
-      litBuckets.forEach((list, s) => {
-        if (!list.length) return;
-        ctx!.strokeStyle = `rgba(84, 38, 217, ${(((s + 0.5) / LIT) * 0.9).toFixed(3)})`;
         ctx!.beginPath();
         for (let m = 0; m < list.length; m += 2) {
           ctx!.moveTo(scr[list[m]], scr[list[m] + 1]);
