@@ -1,4 +1,4 @@
-"""StructScan AI HTTP API.
+"""StructScan HTTP API.
 
 Run:  uv run uvicorn app.main:app --reload --port 8000
 Docs: http://localhost:8000/docs
@@ -34,7 +34,7 @@ from .store import Store, now_iso, parse_iso, slug, to_iso
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 
 app = FastAPI(
-    title="StructScan AI API",
+    title="StructScan API",
     version="0.1.0",
     description=(
         "Measure cracks in millimetres from a phone photo, track them over time and triage building risk. "

@@ -1,11 +1,16 @@
-# StructScan AI
+# StructScan
 
 **A phone-camera early warning for buildings at risk of collapse.**
 Photograph a crack next to a printed marker, get its width in millimetres, rescan
 every month, and see which cracks are *growing*: the signal that a building needs
 an engineer before the monsoon, not after.
 
-> NovaStark Hacks 2026 · Sustainability & CleanTech (Smart Cities) track
+> NovaStark Hacks 2026 · Open Innovation track
+
+StructScan uses **computer vision, not a trained AI model**. Every number comes from geometry and image
+measurement you can follow step by step: the printed marker sets the scale, the crack is found as thin
+regions darker than the wall around them, and its width is measured straight across it. That makes each
+result explainable to an engineer, and it needs no training data to start.
 
 ![Tilted phone photo in, perspective-corrected measurement out](docs/images/demo-overlay.jpg)
 
@@ -49,7 +54,7 @@ Every scan records each step the server runs, with a picture, the real numbers a
 | Marker detection with perspective rectification, plus an opt-in coin mode | 3D reconstruction from a short video (VGGT / MASt3R) to measure on a point cloud |
 | Crack segmentation (classical, no model weights needed) behind a pluggable `Segmenter` interface | A learned crack model (U-Net on Crack500/DeepCrack) and SAM refinement behind the same interface |
 | Sub-pixel width (FWHM across the crack), chain-code length | Automatic matching of the same crack across scans (today: user-chosen location tag) |
-| Growth tracking and risk triage by location and building | AI agent that drafts the engineer's report and escalates to the ward office |
+| Growth tracking and risk triage by location and building | Report agent (vision-language model) that drafts the engineer's report and escalates to the ward office |
 | Mobile web app: guided phone capture, step-by-step replay of the measurement, measured result, crack history chart, priority list | Offline capture and Marathi/Hindi UI for society members |
 | REST API, SQLite store, printable marker, demo data, tests | Ward-level risk map; spalling, exposed rebar and seepage detection |
 

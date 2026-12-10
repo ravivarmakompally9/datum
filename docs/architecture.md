@@ -38,7 +38,7 @@ flowchart LR
     P --> S[Defect segmentation<br/>learned model + SAM]
     S --> M[Measure on 3D surface]
     M --> X[Register to last month's scan<br/>automatic crack matching]
-    X --> AG[AI agent<br/>draft audit report, escalate]
+    X --> AG[Report agent<br/>draft audit report, escalate]
     AG --> W[Ward risk map]
 ```
 
