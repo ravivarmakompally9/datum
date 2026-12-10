@@ -7,6 +7,7 @@ labels stay crisp, and thin cracks are max-pooled so they survive downscaling.
 from __future__ import annotations
 
 import math
+import weakref
 
 import cv2
 import numpy as np
@@ -23,20 +24,38 @@ OK = (74, 125, 47)
 WARN = (0, 150, 210)
 BAD = (45, 39, 193)
 WHITE = (255, 255, 255)
+VIRIDIS = cv2.applyColorMap(np.arange(256, dtype=np.uint8).reshape(-1, 1), cv2.COLORMAP_VIRIDIS)[:, 0]  # 256 BGR colours
 PATTERN_COLORS = {"vertical": (160, 200, 60), "horizontal": (220, 120, 170), "diagonal": (40, 170, 245), "stepped": (60, 60, 230)}
+
+
+# Display-size copies of the photos being drawn on, so the five pictures drawn on the straightened
+# photo shrink it once. Keyed by id() with a weak reference to the original, so an entry can never
+# be mistaken for a later photo that happens to reuse the same memory.
+_shrunk: dict[int, tuple[weakref.ref, np.ndarray]] = {}
+
+
+def _display_copy(img: np.ndarray) -> np.ndarray:
+    hit = _shrunk.get(id(img))
+    if hit is not None and hit[0]() is img:
+        return hit[1]
+    for k in [k for k, (ref, _) in _shrunk.items() if ref() is None]:
+        del _shrunk[k]
+    h, w = img.shape[:2]
+    f = min(1.0, DISPLAY_SIDE / max(h, w))
+    out = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR) if img.ndim == 2 else img
+    out = cv2.resize(out, (round(w * f), round(h * f)), interpolation=cv2.INTER_AREA) if f < 1 else out.copy()
+    out.flags.writeable = False
+    _shrunk[id(img)] = (weakref.ref(img), out)
+    return out
 
 
 class Canvas:
     def __init__(self, img: np.ndarray, dim: float = 1.0):
         h, w = img.shape[:2]
         self.f = min(1.0, DISPLAY_SIDE / max(h, w))
-        if img.ndim == 2:
-            img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-        out = cv2.resize(img, (round(w * self.f), round(h * self.f)), interpolation=cv2.INTER_AREA) if self.f < 1 else img.copy()
-        if dim < 1:
-            out = (out.astype(np.float32) * dim).astype(np.uint8)
-        self.img = out
-        self.t = max(2, round(max(out.shape[:2]) / 550))
+        base = _display_copy(img)
+        self.img = cv2.convertScaleAbs(base, alpha=dim) if dim < 1 else base.copy()
+        self.t = max(2, round(max(self.img.shape[:2]) / 550))
 
     def p(self, x: float, y: float) -> tuple[int, int]:
         return int(round(x * self.f)), int(round(y * self.f))
@@ -54,11 +73,11 @@ class Canvas:
         cv2.putText(self.img, label, (px, py), cv2.FONT_HERSHEY_DUPLEX, fs, color, th, cv2.LINE_AA)
 
     def blend(self, mask: np.ndarray, color, alpha: float) -> None:
+        """Tint the masked pixels towards color (only those pixels are touched)."""
         if not mask.any():
             return
-        layer = self.img.copy()
-        layer[mask] = color
-        self.img = cv2.addWeighted(layer, alpha, self.img, 1 - alpha, 0)
+        px = self.img[mask].astype(np.float32)
+        self.img[mask] = np.clip(px * (1 - alpha) + np.float32(color) * alpha + 0.5, 0, 255).astype(np.uint8)
 
 
 def pool(arr: np.ndarray, f: float, out_shape: tuple[int, int]) -> np.ndarray:
@@ -185,26 +204,31 @@ def draw_filter(rect: np.ndarray, candidates: np.ndarray, reasons: list[str | No
 def draw_centerlines(rect: np.ndarray, cracks, px_per_mm: float | None, color_of=None) -> np.ndarray:
     c = Canvas(rect, dim=0.5)
     shape = c.img.shape[:2]
+    by_color: dict[tuple, np.ndarray] = {}  # one mask, and one thickening pass, per colour
     for cr in cracks:
-        m = np.zeros(shape, np.uint8)
+        color = tuple(color_of(cr) if color_of else (255, 230, 120))
+        m = by_color.get(color)
+        if m is None:
+            m = by_color[color] = np.zeros(shape, np.uint8)
         pts = np.round(cr.centerline * c.f).astype(int)
         pts[:, 0] = np.clip(pts[:, 0], 0, shape[1] - 1)
         pts[:, 1] = np.clip(pts[:, 1], 0, shape[0] - 1)
         m[pts[:, 1], pts[:, 0]] = 1
-        m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (c.t + 1, c.t + 1))) > 0
-        color = color_of(cr) if color_of else (255, 230, 120)
-        c.img[m] = color
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (c.t + 1, c.t + 1))
+    for color, m in by_color.items():
+        c.img[cv2.dilate(m, kernel) > 0] = color
     return c.img
 
 
 def draw_widths(rect: np.ndarray, cracks, max_ticks: int = 70) -> np.ndarray:
     c = Canvas(rect, dim=0.55)
+    m = np.zeros(c.img.shape[:2], np.uint8)  # all crack outlines, tinted in one pass
     for cr in cracks:
-        poly = np.array([c.p(x, y) for x, y in cr.polygon], np.int32)
+        poly = np.round(np.asarray(cr.polygon, np.float64).reshape(-1, 2) * c.f).astype(np.int32)
         if len(poly) >= 3:
-            m = np.zeros(c.img.shape[:2], np.uint8)
             cv2.fillPoly(m, [poly], 1)
-            c.blend(m > 0, CRACK, 0.35)
+    c.blend(m > 0, CRACK, 0.35)
+    for cr in cracks:
         if not cr.samples:
             continue
         ws = np.array([s[2] for s in cr.samples])
@@ -215,7 +239,7 @@ def draw_widths(rect: np.ndarray, cracks, max_ticks: int = 70) -> np.ndarray:
             a = c.p(x - nx * half, y - ny * half)
             b = c.p(x + nx * half, y + ny * half)
             v = (wd - lo) / (hi - lo)
-            color = tuple(int(round(u)) for u in cv2.applyColorMap(np.uint8([[int(v * 255)]]), cv2.COLORMAP_VIRIDIS)[0, 0])
+            color = tuple(int(u) for u in VIRIDIS[int(v * 255)])
             cv2.line(c.img, a, b, color, max(1, c.t - 1), cv2.LINE_AA)
         if cr.widest_point:
             x, y = cr.widest_point
