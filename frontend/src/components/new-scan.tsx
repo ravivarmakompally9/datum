@@ -109,8 +109,8 @@ export function NewScan() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="wide text-[2rem] font-bold sm:text-[2.6rem]">Scan a crack</h1>
-      <p className="mt-2 max-w-[38rem] text-lg leading-relaxed text-steel">
+      <h1 className="wide text-[1.9rem] font-bold sm:text-[2.6rem]">Scan a crack</h1>
+      <p className="mt-2 max-w-[38rem] leading-relaxed text-steel sm:text-lg">
         Photograph the crack with the printed marker beside it. StructScan measures its width in millimetres and compares it with earlier scans of the same spot.
       </p>
 
@@ -240,15 +240,18 @@ export function NewScan() {
             <p role="alert" className="rounded-2xl px-4 py-3 text-sm font-semibold text-risk-critical" style={{ background: "color-mix(in srgb, var(--risk-critical) 9%, white)" }}>{error}</p>
           )}
 
-          <button
-            type="submit"
-            disabled={!canSubmit}
-            className="btn btn-primary btn-lg w-full py-4 text-lg"
-          >
-            {busy && <span className="size-4 animate-spin rounded-full border-2 border-paper/30 border-t-paper" aria-hidden="true" />}
-            {busy ? `${STAGES[stage]}…` : "Measure crack"}
-          </button>
-          {!file && <p className="text-center text-sm text-steel">Add a photo to continue.</p>}
+          {/* On a phone this is a fixed action bar at the bottom, like a native app. */}
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-paper/92 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+            <button
+              type="submit"
+              disabled={!canSubmit}
+              className="btn btn-primary btn-lg w-full py-4 text-lg"
+            >
+              {busy && <span className="size-4 animate-spin rounded-full border-2 border-paper/30 border-t-paper" aria-hidden="true" />}
+              {busy ? `${STAGES[stage]}…` : "Measure crack"}
+            </button>
+            {!file && <p className="mt-2 text-center text-sm text-steel">Add a photo to continue.</p>}
+          </div>
         </div>
       </form>
     </div>

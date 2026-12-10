@@ -23,8 +23,8 @@ function ActiveNav() {
 
 function NavLinks({ path }: { path: string }) {
   return (
-    <nav className="flex items-center gap-1 sm:gap-2" aria-label="Main">
-      <div className="hidden items-center rounded-full border border-hairline bg-paper p-1 sm:flex">
+    <nav className="hidden items-center gap-2 sm:flex" aria-label="Main">
+      <div className="flex items-center rounded-full border border-hairline bg-paper p-1">
         {LINKS.map((l) => {
           const on = l.match(path);
           return (
@@ -41,14 +41,9 @@ function NavLinks({ path }: { path: string }) {
           );
         })}
       </div>
-      <Link href="/buildings" className="rounded-full px-3 py-2 text-sm font-medium text-steel hover:text-graphite sm:hidden">
-        Buildings
-      </Link>
-      <Link href="/scan" className="btn btn-primary btn-sm sm:ml-2" aria-current={path === "/scan" ? "page" : undefined}>
+      <Link href="/scan" className="btn btn-primary btn-sm ml-2" aria-current={path === "/scan" ? "page" : undefined}>
         <CameraIcon />
-        <span>
-          Scan<span className="hidden sm:inline"> a crack</span>
-        </span>
+        Scan a crack
       </Link>
     </nav>
   );

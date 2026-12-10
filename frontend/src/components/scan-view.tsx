@@ -61,9 +61,9 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
             </span>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           {(scan.stages?.length ?? 0) > 0 && (
-            <Link href={`/scans/${scan.id}/pipeline`} className="btn btn-md bg-survey-tint text-survey hover:bg-[#dce6fb]">
+            <Link href={`/scans/${scan.id}/pipeline`} className="btn btn-md col-span-2 bg-survey-tint text-survey hover:bg-[#dce6fb]">
               How it was measured
             </Link>
           )}
