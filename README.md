@@ -76,20 +76,29 @@ At 8 px/mm (a phone about 30 cm from the wall) the smallest reliably measurable 
 
 ## Crack detection on real photos
 
-The public [DeepCrack](https://github.com/yhlleo/DeepCrack) test set: 237 real photos of cracked concrete with
-hand-drawn crack outlines (Liu et al., 2019). The photos have no printed marker, so this checks that StructScan
-finds the crack on real surfaces, not its millimetre accuracy. A pixel counts as correct within 2 px of the outline
-(`uv run python -m tools.deepcrack_eval <folder>`; the dataset is not included in this repo).
+The public [DeepCrack](https://github.com/yhlleo/DeepCrack) dataset: 537 real photos of cracked concrete with
+hand-drawn crack outlines (Liu et al., 2019). StructScan is not trained, so all 537 are used. Many photos are
+crops of the same crack, so they are not 537 independent walls. The photos have no printed marker, so this checks
+that StructScan finds cracks on real surfaces, not its millimetre accuracy. A pixel counts as correct within 2 px
+of the outline (`uv run python -m tools.deepcrack_eval <DeepCrack folder>`; the dataset is not included here).
 
 | Precision | Recall | F1 | Median F1 per photo | Crack found | Nothing found | Time per photo |
 |---|---|---|---|---|---|---|
-| 0.89 | 0.61 | 0.73 | 0.88 | 210 of 237 | 11 of 237 | 0.05 s |
+| 0.84 | 0.63 | 0.72 | 0.89 | 481 of 537 (90%) | 28 of 537 | 0.05 s |
 
-No trained model is involved. Almost everything StructScan marks is crack (precision 0.89). What it misses
-is mostly very wide, gaping cracks on rough stone, where the crack is a broad dark gap rather than a thin line;
-four of the five worst photos show the same crack. Thin and medium cracks, the ones monthly monitoring is for,
-are traced closely. A learned crack model behind the existing `Segmenter` interface is the planned fix for
-wide cracks (see roadmap).
+- **Where it is strong:** thin and medium cracks, the ones monthly monitoring is for, are traced closely.
+- **What it misses:** very wide, gaping cracks on rough stone, where the crack is a broad dark gap rather than a
+  thin line.
+- **False marks:** on 725 crack-free patches cut from the same photos (at least 20 px from any outlined crack),
+  4% get a mark at least 8 mm long (the length a crack needs when the marker is in the photo, at 8 px/mm). Without
+  a marker the length rule is much looser and 23% do. Many of these marks are stock-photo watermarks or road paint
+  in the images; the rest are short dark fragments in rough texture. Step 6 of the replay shows every kept and
+  dropped region, so a reviewer can spot one.
+- **Not yet tested on real photos:** millimetre accuracy. That needs phone photos of known widths next to the
+  printed marker (see the roadmap).
+
+Learned crack models score higher on this dataset; a learned model behind the existing `Segmenter` interface is
+the planned fix for wide cracks and texture fragments.
 
 ## Quick start
 

@@ -10,9 +10,9 @@ const STEPS = [
 
 // From the accuracy report on test walls with known crack widths (README, Measurement accuracy).
 const PROOF = [
-  { value: "0.04", unit: "mm", label: "Average width error on test walls" },
+  { value: "90", unit: "%", label: "Of 537 real crack photos where it found the crack" },
+  { value: "0.04", unit: "mm", label: "Average width error on synthetic test walls" },
   { value: "11", unit: "steps", label: "From photo to risk level, each one shown" },
-  { value: "1.3", unit: "s", label: "Upload to result for an 8 MP photo" },
 ];
 
 export default function Home() {
