@@ -64,8 +64,10 @@ const EFFECTS: Effect[] = [
 
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
-export function CrackField({ className = "" }: { className?: string }) {
+/** `children`: a reading pinned to the crack with a width gauge and leader line, shown while the crack effect is on. */
+export function CrackField({ className = "", children }: { className?: string; children?: React.ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const tag = useRef<HTMLDivElement>(null);
   const next = useRef(0); // bumped by a click
 
   useEffect(() => {
@@ -203,7 +205,7 @@ export function CrackField({ className = "" }: { className?: string }) {
       const rx = (phone ? -0.78 : -0.96) + pointer.y * 0.07;
       const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
       const scale = Math.max(w * 0.34, h * 0.5);
-      const ox = w / 2, oy = h * (phone ? 0.3 : 0.5); // on phones the crack sits above the text
+      const ox = w / 2, oy = h * (phone ? 0.3 : 0.4); // the crack runs above the text
       const cam = 4.6;
       const reach = phone ? 120 : 220; // cursor radius, px
       while (drops.length && now - drops[0].at > 2200) drops.shift();
@@ -222,8 +224,8 @@ export function CrackField({ className = "" }: { className?: string }) {
         for (const r of rects) {
           const dx = Math.max(r.left - px, 0, px - r.right);
           const dy = Math.max(r.top - py, 0, py - r.bottom);
-          const d = Math.min(1, Math.hypot(dx, dy) / 110);
-          q = Math.min(q, 0.16 + 0.84 * d * d * (3 - 2 * d));
+          const d = Math.min(1, Math.hypot(dx, dy) / (phone ? 90 : 190));
+          q = Math.min(q, d * d * (3 - 2 * d));
         }
         return q;
       };
@@ -335,6 +337,55 @@ export function CrackField({ className = "" }: { className?: string }) {
         }
       }
 
+      // The pinned reading: a width gauge across the crack, a leader line, and the tag above (or below).
+      const tagEl = tag.current;
+      if (tagEl) {
+        let best = -1, bestD = Infinity;
+        const want = w * (phone ? 0.64 : 0.76);
+        if (crackWeight > 0.01)
+          for (let i = 2; i < U - 2; i++) {
+            const d = Math.abs(crack[i * 3] - want);
+            if (d < bestD && crack[i * 3 + 1] > 90 && crack[i * 3 + 1] < h - 60) {
+              bestD = d;
+              best = i;
+            }
+          }
+        const show = best < 0 ? 0 : crackWeight * calm(crack[best * 3], crack[best * 3 + 1]);
+        tagEl.style.opacity = show.toFixed(3);
+        if (show > 0.01) {
+          const px = crack[best * 3], py = crack[best * 3 + 1];
+          const dx = crack[best * 3 + 3] - crack[best * 3 - 3], dy = crack[best * 3 + 4] - crack[best * 3 - 2];
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len; // across the crack
+          const above = py - 150 > 70;
+          const lead = 58;
+          ctx!.strokeStyle = `rgba(29, 24, 56, ${(0.75 * show).toFixed(3)})`;
+          ctx!.lineWidth = 1.4;
+          ctx!.beginPath();
+          for (const side of [-1, 1]) {
+            const ex = px + nx * 9 * side, ey = py + ny * 9 * side;
+            ctx!.moveTo(ex - (dx / len) * 5, ey - (dy / len) * 5);
+            ctx!.lineTo(ex + (dx / len) * 5, ey + (dy / len) * 5);
+          }
+          ctx!.moveTo(px + nx * 9, py + ny * 9);
+          ctx!.lineTo(px - nx * 9, py - ny * 9);
+          ctx!.stroke();
+          ctx!.strokeStyle = `rgba(29, 24, 56, ${(0.35 * show).toFixed(3)})`;
+          ctx!.lineWidth = 1;
+          ctx!.beginPath();
+          ctx!.moveTo(px, py + (above ? -14 : 14));
+          ctx!.lineTo(px, py + (above ? -lead : lead));
+          ctx!.stroke();
+          ctx!.fillStyle = `rgba(109, 61, 242, ${show.toFixed(3)})`;
+          ctx!.beginPath();
+          ctx!.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx!.fill();
+          const tx = Math.max(12, Math.min(w - tagEl.offsetWidth - 12, px - tagEl.offsetWidth / 2));
+          const ty = above ? py - lead - tagEl.offsetHeight : py + lead;
+          tagEl.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+        }
+      }
+
       if (visible && !document.hidden && !reduced) kick();
     }
     const onVis = () => {
@@ -355,11 +406,18 @@ export function CrackField({ className = "" }: { className?: string }) {
   }, []);
 
   return (
-    <canvas
-      ref={canvas}
-      className={`absolute inset-0 touch-pan-y ${className}`}
-      onClick={() => (next.current += 1)}
-      aria-hidden="true"
-    />
+    <>
+      <canvas
+        ref={canvas}
+        className={`absolute inset-0 touch-pan-y ${className}`}
+        onClick={() => (next.current += 1)}
+        aria-hidden="true"
+      />
+      {children && (
+        <div ref={tag} className="pointer-events-none absolute left-0 top-0 z-[5] opacity-0 will-change-transform">
+          {children}
+        </div>
+      )}
+    </>
   );
 }

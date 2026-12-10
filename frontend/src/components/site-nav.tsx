@@ -31,7 +31,7 @@ function NavLinks({ path }: { path: string }) {
             key={l.href}
             href={l.href}
             aria-current={on ? "page" : undefined}
-            className={`text-[0.95rem] font-medium underline-offset-[6px] transition-colors ${
+            className={`text-base font-medium underline-offset-[7px] transition-colors ${
               on ? "text-graphite underline decoration-survey decoration-2" : "text-steel hover:text-graphite"
             }`}
           >

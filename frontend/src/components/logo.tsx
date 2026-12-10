@@ -1,5 +1,5 @@
 /** StructScan mark: a hairline crack with a width gauge across it. No tile, just the line. */
-export function LogoMark({ size = 22, className = "" }: { size?: number; className?: string }) {
+export function LogoMark({ size = 26, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>
       <path
@@ -15,11 +15,11 @@ export function LogoMark({ size = 22, className = "" }: { size?: number; classNa
   );
 }
 
-export function Logo({ size = 22 }: { size?: number }) {
+export function Logo({ size = 26 }: { size?: number }) {
   return (
     <span className="flex items-center gap-2">
       <LogoMark size={size} />
-      <span className="text-[1.05rem] font-semibold tracking-[-0.03em] text-graphite">StructScan</span>
+      <span className="text-[1.2rem] font-semibold tracking-[-0.035em] text-graphite">StructScan</span>
     </span>
   );
 }
