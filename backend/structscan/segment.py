@@ -89,7 +89,8 @@ class ClassicalSegmenter:
             gray = gray.copy()
             gray[~valid] = np.uint8(np.median(gray[valid]))
         response = local_darkness(gray, kernel)
-        values = response[valid] if valid.any() else response.ravel()
+        # Every 4th pixel gives the same median and spread without full-size copies of the image.
+        values = (response[valid] if valid.any() else response.ravel())[::4]
         med = float(np.median(values))
         noise = float(1.4826 * np.median(np.abs(values - med))) + 1e-3
         high = max(med + 6.0 * noise, 10.0)
@@ -124,6 +125,10 @@ class ClassicalSegmenter:
             )
 
         t_filter = time.perf_counter()
+        v8 = valid.astype(np.uint8)
+        edge = valid & ~cv2.erode(v8, np.ones((5, 5), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0).astype(bool)
+        edge_px = np.bincount(labels[edge], minlength=n)  # how much of the photo's outer edge each region runs along
+        edge_total = max(1, int(np.count_nonzero(edge)))
         keep = np.zeros(n, np.int32)
         reasons: list[str | None] = ["background"] + [None] * (n - 1)
         next_id = 0
@@ -136,6 +141,12 @@ class ClassicalSegmenter:
             bw, bh = stats[i, cv2.CC_STAT_WIDTH], stats[i, cv2.CC_STAT_HEIGHT]
             if 1.5 * max(bw, bh) < min_len_px:  # cheap pre-filter; wiggly cracks are longer than their box
                 reasons[i] = "too short"
+                continue
+            if bw > 0.5 * w and bh > 0.5 * h and edge_px[i] > 0.4 * edge_total:
+                # Spans the photo and runs along much of its outer edge: the dark surround of a sheet of
+                # paper or a frame around the view. Cracks that cross the photo touch its edge only where
+                # they leave it (about 5% on DeepCrack). Measuring such a region is also very slow.
+                reasons[i] = "background or object edge, not a crack"
                 continue
             ys, xs = np.nonzero(labels[y:y + bh, x:x + bw] == i)
             pts = np.column_stack([xs, ys]).astype(np.float32)

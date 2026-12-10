@@ -16,7 +16,7 @@ import numpy as np
 from scipy.ndimage import binary_fill_holes, map_coordinates
 from skimage.morphology import skeletonize
 
-MAX_SAMPLES_PER_CRACK = 400
+MAX_SAMPLES_PER_CRACK = 150  # enough for a stable median and 95th percentile; each reading is costly on thick cracks
 
 
 @dataclass

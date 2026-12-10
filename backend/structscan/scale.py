@@ -29,6 +29,8 @@ ARUCO_DICT_ID = cv2.aruco.DICT_4X4_50
 DEFAULT_MARKER_MM = 50.0
 DEFAULT_COIN_MM = 27.0
 MAX_OUTPUT_SIDE = int(os.environ.get("STRUCTSCAN_MAX_OUTPUT_SIDE", "5000"))
+# Pixel budget for the straightened image: memory grows with its area, not its longest side.
+MAX_OUTPUT_PIXELS = int(os.environ.get("STRUCTSCAN_MAX_OUTPUT_PIXELS", "25000000"))
 
 
 @dataclass
@@ -107,7 +109,7 @@ def detect_aruco(img: np.ndarray, marker_mm: float) -> ScaleResult | None:
     x1, y1 = min(x1, cx + reach), min(y1, cy + reach)
     out_w, out_h = x1 - x0, y1 - y0
     # float(): the corners are float32, and numpy scalars would leak into the JSON result.
-    scale = float(min(1.0, MAX_OUTPUT_SIDE / max(out_w, out_h)))
+    scale = float(min(1.0, MAX_OUTPUT_SIDE / max(out_w, out_h), (MAX_OUTPUT_PIXELS / (out_w * out_h)) ** 0.5))
 
     T = np.array([[scale, 0, -x0 * scale], [0, scale, -y0 * scale], [0, 0, 1]])
     H_total = T @ H
