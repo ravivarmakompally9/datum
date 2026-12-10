@@ -52,7 +52,7 @@ const SHAPES: { key: string; label: string; fn: ShapeFn }[] = [
     label: "Column",
     fn: (u, v, t) => {
       const th = u * Math.PI * 2;
-      const y = v * 1.45;
+      const y = v * 1.1;
       const r = 0.72 + 0.06 * Math.sin(y * 4 - t * 2);
       return [r * Math.cos(th), y, r * Math.sin(th)];
     },
