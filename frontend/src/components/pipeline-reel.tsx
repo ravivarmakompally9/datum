@@ -79,16 +79,16 @@ export function PipelineReel() {
                 onClick={() => pick(i)}
                 aria-current={on ? "step" : undefined}
                 className={`relative flex w-full items-center gap-3 overflow-hidden rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                  on ? "bg-slab font-medium text-graphite" : "text-steel hover:text-graphite"
+                  on ? "bg-survey-tint font-medium text-graphite" : "text-steel hover:text-graphite"
                 }`}
               >
-                <span className={`w-5 shrink-0 tabular-nums ${on ? "text-graphite" : "text-steel/70"}`}>{i + 1}</span>
+                <span className={`w-5 shrink-0 tabular-nums ${on ? "font-semibold text-survey" : "text-steel/70"}`}>{i + 1}</span>
                 <span className="flex-1">{s.title}</span>
                 <span className="shrink-0 text-xs tabular-nums text-steel">{s.duration_ms < 1 ? "<1" : Math.round(s.duration_ms)} ms</span>
                 {on && auto && (
                   <span
                     key={index}
-                    className="absolute bottom-0 left-0 h-0.5 bg-graphite"
+                    className="absolute bottom-0 left-0 h-0.5 bg-survey"
                     style={{ animation: `stage-progress ${STEP_MS}ms linear forwards` }}
                   />
                 )}

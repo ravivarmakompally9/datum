@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Minimal light theme: ink on white, one blue for links and focus, colour only for risk. */
+/* Light theme: ink on white with one cobalt brand colour; risk levels keep their own colours. */
 :root {
   --concrete: #f7f8fa;      /* page */
   --paper: #ffffff;         /* panels */
@@ -9,8 +9,9 @@
   --void: #0b0e14;          /* frames behind photos and step pictures */
   --graphite: #0f141c;      /* text and primary buttons */
   --steel: #667085;         /* secondary text */
-  --survey: #2451d6;        /* links, focus, selection */
-  --survey-tint: #eef2fd;
+  --survey: #3149ff;        /* brand: primary buttons, links, the scanning beam */
+  --survey-tint: #eef0ff;
+  --survey-deep: #1f2fd1;
   --risk-low: #15803d;
   --risk-medium: #b45309;
   --risk-high: #c2410c;
@@ -27,6 +28,7 @@
   --color-hairline: var(--hairline);
   --color-survey: var(--survey);
   --color-survey-tint: var(--survey-tint);
+  --color-survey-deep: var(--survey-deep);
   --color-risk-low: var(--risk-low);
   --color-risk-medium: var(--risk-medium);
   --color-risk-high: var(--risk-high);
@@ -83,8 +85,8 @@ h1, h2, h3 { text-wrap: balance; }
     white-space: nowrap;
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
-  .btn-primary { background: var(--graphite); color: #fff; }
-  .btn-primary:hover { background: #2a3140; }
+  .btn-primary { background: var(--survey); color: #fff; box-shadow: 0 6px 16px -8px rgb(49 73 255 / 0.7); }
+  .btn-primary:hover { background: var(--survey-deep); }
   .btn-secondary { background: var(--paper); border: 1px solid var(--hairline); color: var(--graphite); }
   .btn-secondary:hover { border-color: #cfd4dc; background: var(--slab); }
   .btn-ghost { color: var(--survey); }
@@ -111,3 +113,40 @@ h1, h2, h3 { text-wrap: balance; }
   from { width: 0%; }
   to { width: 100%; }
 }
+
+/* Home hero: labels that appear as the scan reaches them */
+.hero-pin {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.hero-pin[data-shown="1"] { opacity: 1; }
+.hero-stage::before {
+  content: "";
+  position: absolute;
+  inset: 4% 2% 0;
+  z-index: -1;
+  border-radius: 32px;
+  background:
+    radial-gradient(60% 55% at 55% 45%, rgb(49 73 255 / 0.13), transparent 70%),
+    radial-gradient(35% 40% at 20% 70%, rgb(79 160 255 / 0.10), transparent 70%);
+}
+
+/* One orchestrated entrance for the hero text */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise-2 { animation-delay: 90ms; }
+.rise-3 { animation-delay: 180ms; }
+.rise-4 { animation-delay: 270ms; }
+
+/* Sections ease in as they scroll into view, where the browser supports it */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+

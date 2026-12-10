@@ -263,7 +263,7 @@ export function NewScan() {
 function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <h2 className="flex items-center gap-3 text-lg font-semibold">
-      <span className="readout grid size-7 place-items-center rounded-full bg-graphite text-sm text-white">{n}</span>
+      <span className="readout grid size-7 place-items-center rounded-full bg-survey text-sm text-white">{n}</span>
       {children}
     </h2>
   );

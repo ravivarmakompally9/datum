@@ -20,7 +20,7 @@ export function CrackGauge({ width, previous }: { width: number; previous?: numb
             <div
               key={c.label}
               className="h-full flex-1 rounded-full"
-              style={{ background: i === active ? "var(--graphite)" : i < active ? "#c5cbd5" : "var(--slab)" }}
+              style={{ background: i === active ? "var(--survey)" : i < active ? "#cdd3ff" : "var(--slab)" }}
             />
           ))}
         </div>

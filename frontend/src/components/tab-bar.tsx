@@ -31,7 +31,7 @@ function Tabs() {
           <Link
             href="/scan"
             aria-label="Scan a crack"
-            className="grid size-12 place-items-center rounded-full bg-graphite text-white active:scale-95"
+            className="grid size-12 place-items-center rounded-full bg-survey text-white active:scale-95"
           >
             <CameraIcon size={24} />
           </Link>
