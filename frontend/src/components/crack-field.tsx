@@ -85,7 +85,7 @@ export function CrackField({ className = "", children }: { className?: string; c
     const scr = new Float32Array(n * 3); // screen x, y and depth
     const quiet = new Float32Array(n); // 1 = full strength, lower near text
     const glow = new Float32Array(n); // 0..1, near the cursor
-    const crack = new Float32Array(U * 3); // the crack centre line, on screen
+    const crack = new Float32Array(U * 3); // the groove bottom, on screen
     const cpt = new Float32Array(3);
     const tmp = new Float32Array(3);
     const buckets: number[][] = Array.from({ length: SHADES }, () => []);
@@ -266,7 +266,7 @@ export function CrackField({ className = "", children }: { className?: string; c
           quiet[v] = calm(scr[k], scr[k + 1]);
         }
 
-      // The crack's centre line: the true groove bottom, moved with the nearest vertex when shaken.
+      // The groove bottom on screen (not drawn): it anchors the pinned reading.
       if (crackWeight > 0.01)
         for (let i = 0; i < U; i++) {
           const x = gx(i), y = crackLine(x);
@@ -321,21 +321,6 @@ export function CrackField({ className = "", children }: { className?: string; c
         }
         ctx!.stroke();
       });
-
-      if (crackWeight > 0.01) {
-        ctx!.lineWidth = 2.2;
-        ctx!.lineCap = "round";
-        for (let i = 0; i < U - 1; i++) {
-          const a = i * 3, b = a + 3;
-          if (off(a, crack) && off(b, crack)) continue;
-          const q = Math.min(calm(crack[a], crack[a + 1]), calm(crack[b], crack[b + 1]));
-          ctx!.strokeStyle = `rgba(84, 38, 217, ${(0.9 * q * crackWeight).toFixed(3)})`;
-          ctx!.beginPath();
-          ctx!.moveTo(crack[a], crack[a + 1]);
-          ctx!.lineTo(crack[b], crack[b + 1]);
-          ctx!.stroke();
-        }
-      }
 
       // The pinned reading: a width gauge across the crack, a leader line, and the tag above (or below).
       const tagEl = tag.current;
