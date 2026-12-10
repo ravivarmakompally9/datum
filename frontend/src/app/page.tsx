@@ -151,7 +151,7 @@ export default function Home() {
           </div>
 
           <p className="mt-4 text-xs leading-relaxed text-steel sm:hidden">
-            StructScan is a triage aid. A licensed structural engineer must
+            Datum is a triage aid. A licensed structural engineer must
             inspect before any decision about a building.
           </p>
         </div>

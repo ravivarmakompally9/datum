@@ -14,10 +14,10 @@ const onest = Onest({
 });
 
 export const metadata: Metadata = {
-  title: "StructScan: measure wall cracks from a photo",
+  title: "Datum: measure wall cracks from a photo",
   description: "Measure building cracks in millimetres from a phone photo and see which ones are widening.",
-  applicationName: "StructScan",
-  appleWebApp: { title: "StructScan", statusBarStyle: "default" },
+  applicationName: "Datum",
+  appleWebApp: { title: "Datum", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="flex min-h-dvh flex-col antialiased">
         <header className="site-header sticky top-0 z-20 border-b border-hairline/70 bg-[#f5f1ff]/80 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:h-[4.5rem] sm:px-6">
-            <Link href="/" aria-label="StructScan home" data-mesh-quiet>
+            <Link href="/" aria-label="Datum home" data-mesh-quiet>
               <Logo />
             </Link>
             <SiteNav />
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <WakeBackend />
         <footer className="hidden px-6 pb-8 sm:block">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 border-t border-hairline pt-6 text-sm text-steel">
-            <p className="max-w-xl">StructScan is a triage aid. A licensed structural engineer must inspect before any decision about a building.</p>
+            <p className="max-w-xl">Datum is a triage aid. A licensed structural engineer must inspect before any decision about a building.</p>
             <p className="shrink-0">Widths follow the BRE Digest 251 damage scale</p>
           </div>
         </footer>

@@ -1,6 +1,6 @@
-# StructScan web app
+# Datum web app
 
-Next.js app for StructScan: what it does, phone capture, scan results, crack history and the engineer's priority list.
+Next.js app for Datum: what it does, phone capture, scan results, crack history and the engineer's priority list.
 
 ## Run
 
@@ -19,7 +19,7 @@ The app calls `/api/*` and `/files/*` on its own origin; `next.config.ts` forwar
 
 | Route | What it shows |
 |---|---|
-| `/` | What StructScan does, with a sample measured result (bundled in `src/lib/sample.json`) and the three capture steps |
+| `/` | What Datum does, with a sample measured result (bundled in `src/lib/sample.json`) and the three capture steps |
 | `/buildings` | Buildings ranked by who needs an engineer first, with the worst crack's trend |
 | `/buildings/[id]` | Every monitored crack in a building |
 | `/buildings/[id]/locations/[tag]` | Width over time against the damage-category boundaries, and every scan |

@@ -1,7 +1,7 @@
 """Printable A4 accuracy sheet: the 50 mm marker plus black lines of known width.
 
 Print at 100% ("actual size"), check the ruler and the marker's black square with a real
-ruler, then photograph the sheet with a phone and scan it in StructScan. The widths it
+ruler, then photograph the sheet with a phone and scan it in Datum. The widths it
 reports can be compared with the printed widths, through a real camera and lens.
 
     uv run python -m tools.make_test_sheet            # writes ../docs/test-sheet.pdf
@@ -34,11 +34,11 @@ def draw_sheet() -> np.ndarray:
     s = np.full((H, W), 255, np.uint8)
     font = cv2.FONT_HERSHEY_SIMPLEX
 
-    # Text and ruler in light grey so StructScan does not mark them; only the black lines are "cracks".
+    # Text and ruler in light grey so Datum does not mark them; only the black lines are "cracks".
     def text(t, x_mm, y_mm, size=0.9, thick=2, colour=175):
         cv2.putText(s, t, (px(x_mm), px(y_mm)), font, size * DPI / 300, colour, thick, cv2.LINE_AA)
 
-    text("StructScan accuracy sheet - print at 100% (actual size)", 15, 16, 1.25, 3)
+    text("Datum accuracy sheet - print at 100% (actual size)", 15, 16, 1.25, 3)
     text("Check: the ruler is 100 mm and the marker's black square is 50 mm.", 15, 23, 0.85)
 
     # ruler: 100 mm with mm ticks

@@ -112,7 +112,7 @@ export function NewScan() {
     <div className="mx-auto max-w-4xl">
       <h1 className="wide text-[1.9rem] font-bold sm:text-[2.6rem]">Scan a crack</h1>
       <p className="mt-2 max-w-[38rem] leading-relaxed text-steel sm:text-lg">
-        Photograph the crack with the printed marker beside it. StructScan measures its width in millimetres and compares it with earlier scans of the same spot.
+        Photograph the crack with the printed marker beside it. Datum measures its width in millimetres and compares it with earlier scans of the same spot.
       </p>
 
       <form onSubmit={submit} className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
@@ -224,7 +224,7 @@ export function NewScan() {
             <h2 className="font-semibold">For an accurate reading</h2>
             <div className="mt-4 flex gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/api/markers/aruco.png?size_mm=50&dpi=150" alt="The StructScan marker" className="size-20 shrink-0 rounded-xl border border-hairline bg-paper object-contain p-1.5" />
+              <img src="/api/markers/aruco.png?size_mm=50&dpi=150" alt="The Datum marker" className="size-20 shrink-0 rounded-xl border border-hairline bg-paper object-contain p-1.5" />
               <ol className="list-decimal space-y-2 pl-4 text-sm leading-snug">
                 <li>Tape the marker flat on the wall, right next to the crack, with its edges level.</li>
                 <li>Hold the phone parallel to the wall, about 30 cm away.</li>

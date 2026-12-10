@@ -146,7 +146,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`/api${path}`, { cache: "no-store", ...init });
   } catch {
-    throw new ApiError(0, "NETWORK", "Can't reach the StructScan server. Check that it is running and you are on the same network.");
+    throw new ApiError(0, "NETWORK", "Can't reach the Datum server. Check that it is running and you are on the same network.");
   }
   const body = await res.json().catch(() => null);
   if (!res.ok) {

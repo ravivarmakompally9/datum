@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "StructScan",
-    short_name: "StructScan",
+    name: "Datum",
+    short_name: "Datum",
     description: "Measure building cracks in millimetres from a phone photo and see which ones are widening.",
     start_url: "/",
     scope: "/",

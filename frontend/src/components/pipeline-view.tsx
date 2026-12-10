@@ -74,7 +74,7 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
       <div>
         <BackLink href={resultHref}>Result</BackLink>
         <p className="mt-6 surface p-6 text-steel">
-          This scan was made before StructScan recorded its steps. Scan the crack again to see how it is measured.
+          This scan was made before Datum recorded its steps. Scan the crack again to see how it is measured.
         </p>
       </div>
     );

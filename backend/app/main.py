@@ -34,7 +34,7 @@ from .store import Store, now_iso, parse_iso, slug, to_iso
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 
 app = FastAPI(
-    title="StructScan API",
+    title="Datum API",
     version="0.1.0",
     description=(
         "Measure cracks in millimetres from a phone photo, track them over time and triage building risk. "
@@ -389,13 +389,13 @@ def printable_marker(
     canvas = np.full((side + 2 * margin + text_h, side + 2 * margin), 255, np.uint8)
     canvas[margin:margin + side, margin:margin + side] = marker
     cv2.rectangle(canvas, (1, 1), (canvas.shape[1] - 2, side + 2 * margin - 2), 180, 1)  # cut line
-    cv2.putText(canvas, f"StructScan marker - black square = {size_mm:g} mm - print at 100%",
+    cv2.putText(canvas, f"Datum marker - black square = {size_mm:g} mm - print at 100%",
                 (margin // 2, side + 2 * margin + text_h // 2), cv2.FONT_HERSHEY_SIMPLEX,
                 side / 900, 80, max(1, side // 400), cv2.LINE_AA)
     buf = io.BytesIO()
     Image.fromarray(canvas).save(buf, format="PNG", dpi=(dpi, dpi))  # DPI tag so 100% print is true size
     return Response(content=buf.getvalue(), media_type="image/png",
-                    headers={"Content-Disposition": f'inline; filename="structscan-marker-{size_mm:g}mm.png"'})
+                    headers={"Content-Disposition": f'inline; filename="datum-marker-{size_mm:g}mm.png"'})
 
 
 TRACE_MAX_POINTS = 400
