@@ -24,6 +24,7 @@ The app calls `/api/*` and `/files/*` on its own origin; `next.config.ts` forwar
 | `/buildings/[id]` | Every monitored crack in a building |
 | `/buildings/[id]/locations/[tag]` | Width over time against the damage-category boundaries, and every scan |
 | `/scans/[id]` | The corrected photo with tappable cracks, the width on the damage scale, growth and risk |
+| `/scans/[id]/pipeline` | Replays the server's steps on that photo, one by one, with each step's picture, numbers and timing. Opens with `?autoplay=1` after an upload, then continues to the result. Keys: arrows to step, space to pause. |
 | `/scan` | Guided capture: building, crack location, photo, marker instructions |
 
 ## Code map
@@ -33,5 +34,7 @@ The app calls `/api/*` and `/files/*` on its own origin; `next.config.ts` forwar
 - `src/components/crack-gauge.tsx`: the damage-scale gauge
 - `src/components/crack-image.tsx`: photo with the crack outlines
 - `src/components/history-chart.tsx`: the width-over-time chart
+- `src/components/pipeline-view.tsx`: the step-by-step replay
+- `src/components/width-profile-chart.tsx`: the darkness profile across the crack, with the half-depth width
 
 Checks: `npm run lint` and `npm run build`.

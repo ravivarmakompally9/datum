@@ -8,7 +8,7 @@ import { useApi } from "@/lib/use-api";
 import { Panel } from "./ui";
 
 const NEW = "__new__";
-const STAGES = ["Finding the marker", "Measuring cracks", "Comparing with earlier scans"];
+const STAGES = ["Uploading the photo", "Measuring on the server"];
 
 const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -99,7 +99,7 @@ export function NewScan() {
       if (coin) fd.append("scale_mode", "coin");
       if (takenOn) fd.append("captured_at", `${takenOn}T10:00:00+05:30`);
       const scan = await api<Scan>("/scans", { method: "POST", body: fd });
-      router.push(`/scans/${scan.id}`);
+      router.push(`/scans/${scan.id}/pipeline?autoplay=1`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
       setBusy(false);
@@ -223,7 +223,7 @@ export function NewScan() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/api/markers/aruco.png?size_mm=50&dpi=150" alt="The StructScan marker" className="size-20 shrink-0 rounded border border-hairline bg-paper object-contain p-1" />
               <ol className="list-decimal space-y-1.5 pl-4 text-sm">
-                <li>Tape the marker flat on the wall, right next to the crack.</li>
+                <li>Tape the marker flat on the wall, right next to the crack, with its edges level.</li>
                 <li>Hold the phone parallel to the wall, about 30 cm away.</li>
                 <li>Keep both the marker and the whole crack in the frame.</li>
               </ol>

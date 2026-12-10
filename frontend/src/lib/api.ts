@@ -20,6 +20,34 @@ export interface Crack {
   polygon: [number, number][];
   bbox: [number, number, number, number];
   widest_point: [number, number] | null;
+  pattern?: "vertical" | "horizontal" | "diagonal" | "stepped" | null;
+  pattern_note?: string | null;
+  angle_deg?: number | null;
+}
+
+export type StageStatus = "ok" | "warn" | "fail" | "skip";
+
+export interface WidthProfile {
+  t_px: number[];
+  darkness: number[];
+  baseline: number;
+  half: number;
+  left_px: number;
+  right_px: number;
+  width_px: number;
+  width_mm?: number;
+  px_per_mm?: number;
+}
+
+export interface Stage {
+  key: string;
+  title: string;
+  summary: string;
+  status: StageStatus;
+  duration_ms: number;
+  image_url: string | null;
+  metrics: { label: string; value: string }[];
+  details: Record<string, unknown> | null;
 }
 
 export interface Scan {
@@ -53,6 +81,7 @@ export interface Scan {
   risk: { level: RiskLevel; width_category: number; category_label: string; reasons: string[]; disclaimer: string } | null;
   warnings: ApiWarning[];
   processing_ms: number;
+  stages?: Stage[];
 }
 
 export interface LocationSummary {

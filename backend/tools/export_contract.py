@@ -44,6 +44,7 @@ def main() -> None:
         for scan in body if isinstance(body, list) else [body]:
             urls.update(v for v in (scan.get("image") or {}).values() if isinstance(v, str))
             urls.update(p["overlay_url"] for p in scan.get("points", []))
+            urls.update(st["image_url"] for st in scan.get("stages", []) if st.get("image_url"))
     for url in sorted(urls):
         target = files_root / url.removeprefix("/files/")
         target.parent.mkdir(parents=True, exist_ok=True)

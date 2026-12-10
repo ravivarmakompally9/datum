@@ -1,9 +1,9 @@
 {
-  "id": "scn_d31bd5b70c",
+  "id": "scn_0824ff6920",
   "building_id": "sai-niwas-b",
   "location_tag": "stair-left-wall",
   "captured_at": "2026-08-20T10:30:00Z",
-  "created_at": "2026-12-09T16:50:54Z",
+  "created_at": "2026-12-10T06:16:25Z",
   "scale": {
     "source": "aruco",
     "px_per_mm": 7.995,
@@ -33,10 +33,10 @@
   "image": {
     "width": 2017,
     "height": 673,
-    "original_url": "/files/scans/scn_d31bd5b70c/original.jpg",
-    "rectified_url": "/files/scans/scn_d31bd5b70c/rectified.jpg",
-    "overlay_url": "/files/scans/scn_d31bd5b70c/overlay.jpg",
-    "mask_url": "/files/scans/scn_d31bd5b70c/mask.png"
+    "original_url": "/files/scans/scn_0824ff6920/original.jpg",
+    "rectified_url": "/files/scans/scn_0824ff6920/rectified.jpg",
+    "overlay_url": "/files/scans/scn_0824ff6920/overlay.jpg",
+    "mask_url": "/files/scans/scn_0824ff6920/mask.png"
   },
   "cracks": [
     {
@@ -282,7 +282,10 @@
       "widest_point": [
         1143.0,
         263.0
-      ]
+      ],
+      "pattern": "diagonal",
+      "pattern_note": "Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
+      "angle_deg": 27.0
     }
   ],
   "summary": {
@@ -297,10 +300,599 @@
     "category_label": "Very slight",
     "reasons": [
       "Widest crack 0.84 mm: category 1 (Very slight).",
+      "Widest crack runs diagonal (relative to the marker). Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
       "First scan at this location: rescan in 30 days to check for growth."
     ],
     "disclaimer": "Automated triage from photo measurements, not a structural assessment. A licensed structural engineer must inspect before any decision about the building."
   },
   "warnings": [],
-  "processing_ms": 113
+  "processing_ms": 181,
+  "stages": [
+    {
+      "key": "quality",
+      "title": "Check the photo",
+      "summary": "2016 x 672 photo. Focus is checked tile by tile: green tiles hold sharp detail (usually the marker and the crack). Brightness and glare are checked too. Good enough to measure.",
+      "status": "ok",
+      "duration_ms": 4.1,
+      "image_url": "/files/scans/scn_0824ff6920/stages/01-quality.jpg",
+      "metrics": [
+        {
+          "label": "Photo size",
+          "value": "2016 x 672"
+        },
+        {
+          "label": "Sharpness",
+          "value": "194 (good from 80)"
+        },
+        {
+          "label": "Brightness",
+          "value": "170 of 255"
+        },
+        {
+          "label": "Contrast",
+          "value": "53"
+        },
+        {
+          "label": "Washed-out pixels",
+          "value": "0.0%"
+        }
+      ],
+      "details": {
+        "issues": []
+      }
+    },
+    {
+      "key": "marker",
+      "title": "Find the printed marker",
+      "summary": "Found the 50 mm marker by its black-and-white code. Its four corners are now known to a fraction of a pixel, which gives both the scale and the camera angle.",
+      "status": "ok",
+      "duration_ms": 12.2,
+      "image_url": "/files/scans/scn_0824ff6920/stages/02-marker.jpg",
+      "metrics": [
+        {
+          "label": "Marker size",
+          "value": "50 mm"
+        },
+        {
+          "label": "Detection confidence",
+          "value": "95%"
+        }
+      ],
+      "details": {
+        "corners": [
+          [
+            135.7,
+            135.6
+          ],
+          [
+            535.4,
+            135.6
+          ],
+          [
+            535.4,
+            535.4
+          ],
+          [
+            135.7,
+            535.4
+          ]
+        ]
+      }
+    },
+    {
+      "key": "rectify",
+      "title": "Straighten the photo and set the scale",
+      "summary": "The marker must be a perfect square, so the whole photo is warped until it is. The wall is now seen face-on, and every 8.0 pixels are 1 mm. The grid lines are 10 mm apart.",
+      "status": "ok",
+      "duration_ms": 0.0,
+      "image_url": "/files/scans/scn_0824ff6920/stages/03-rectify.jpg",
+      "metrics": [
+        {
+          "label": "Scale",
+          "value": "7.99 px per mm"
+        },
+        {
+          "label": "Smallest measurable width",
+          "value": "0.50 mm"
+        },
+        {
+          "label": "Marker side in the photo",
+          "value": "400 px"
+        }
+      ],
+      "details": {
+        "timed_with": "marker"
+      }
+    },
+    {
+      "key": "darkness",
+      "title": "Map what is darker than the wall around it",
+      "summary": "Each pixel is compared with the wall within a 62 mm window. Bright means darker than its surroundings, which is what a crack looks like. Shadows and paint changes wider than the window cancel out.",
+      "status": "ok",
+      "duration_ms": 47.6,
+      "image_url": "/files/scans/scn_0824ff6920/stages/04-darkness.jpg",
+      "metrics": [
+        {
+          "label": "Comparison window",
+          "value": "62 mm"
+        },
+        {
+          "label": "Wall texture noise",
+          "value": "3.0 grey levels"
+        },
+        {
+          "label": "Strong-crack level",
+          "value": "26.8"
+        },
+        {
+          "label": "Weak-crack level",
+          "value": "17.9"
+        }
+      ],
+      "details": null
+    },
+    {
+      "key": "candidates",
+      "title": "Pick candidate crack pixels",
+      "summary": "Pixels clearly darker than the wall's own texture (6 times its noise) start a candidate. Neighbours that are at least 3 times the noise join it, so a crack stays in one piece where it fades. That gives 1 candidate regions.",
+      "status": "ok",
+      "duration_ms": 15.3,
+      "image_url": "/files/scans/scn_0824ff6920/stages/05-candidates.jpg",
+      "metrics": [
+        {
+          "label": "Candidate regions",
+          "value": "1"
+        },
+        {
+          "label": "Share of the wall",
+          "value": "0.53%"
+        }
+      ],
+      "details": null
+    },
+    {
+      "key": "filter",
+      "title": "Keep only crack-shaped regions",
+      "summary": "Of 1 candidates, 1 is a crack (blue). The rest are rejected for a reason (orange): specks, short marks, round stains, ruler-straight joints and edges, or shapes with no dark line across them.",
+      "status": "ok",
+      "duration_ms": 1.5,
+      "image_url": "/files/scans/scn_0824ff6920/stages/06-filter.jpg",
+      "metrics": [
+        {
+          "label": "Candidates",
+          "value": "1"
+        },
+        {
+          "label": "Cracks kept",
+          "value": "1"
+        }
+      ],
+      "details": {
+        "rejected": {}
+      }
+    },
+    {
+      "key": "length",
+      "title": "Trace each crack's centre line",
+      "summary": "Each crack is thinned to a one-pixel centre line and small side branches are trimmed off. Length is measured along that line, with diagonal steps weighted correctly.",
+      "status": "ok",
+      "duration_ms": 0.0,
+      "image_url": "/files/scans/scn_0824ff6920/stages/07-length.jpg",
+      "metrics": [
+        {
+          "label": "Crack 1 length",
+          "value": "61 mm"
+        }
+      ],
+      "details": {
+        "timed_with": "width"
+      }
+    },
+    {
+      "key": "width",
+      "title": "Measure the width across the crack",
+      "summary": "At hundreds of points along each centre line, the darkness is sampled straight across the crack. The width is where that dip is at least half its depth, to a quarter of a pixel. The ticks are those readings; the circle marks the widest point (95th percentile, so one bad reading cannot inflate it).",
+      "status": "ok",
+      "duration_ms": 20.6,
+      "image_url": "/files/scans/scn_0824ff6920/stages/08-width.jpg",
+      "metrics": [
+        {
+          "label": "Width readings",
+          "value": "434"
+        },
+        {
+          "label": "Widest crack, widest point",
+          "value": "0.84 mm"
+        },
+        {
+          "label": "Widest crack, typical width",
+          "value": "0.82 mm"
+        }
+      ],
+      "details": {
+        "profile": {
+          "t_px": [
+            -19.18,
+            -18.93,
+            -18.68,
+            -18.43,
+            -18.18,
+            -17.93,
+            -17.68,
+            -17.43,
+            -17.18,
+            -16.93,
+            -16.68,
+            -16.43,
+            -16.18,
+            -15.93,
+            -15.68,
+            -15.43,
+            -15.18,
+            -14.93,
+            -14.68,
+            -14.43,
+            -14.18,
+            -13.93,
+            -13.68,
+            -13.43,
+            -13.18,
+            -12.93,
+            -12.68,
+            -12.43,
+            -12.18,
+            -11.93,
+            -11.68,
+            -11.43,
+            -11.18,
+            -10.93,
+            -10.68,
+            -10.43,
+            -10.18,
+            -9.93,
+            -9.68,
+            -9.43,
+            -9.18,
+            -8.93,
+            -8.68,
+            -8.43,
+            -8.18,
+            -7.93,
+            -7.68,
+            -7.43,
+            -7.18,
+            -6.93,
+            -6.68,
+            -6.43,
+            -6.18,
+            -5.93,
+            -5.68,
+            -5.43,
+            -5.18,
+            -4.93,
+            -4.68,
+            -4.43,
+            -4.18,
+            -3.93,
+            -3.68,
+            -3.43,
+            -3.18,
+            -2.93,
+            -2.68,
+            -2.43,
+            -2.18,
+            -1.93,
+            -1.68,
+            -1.43,
+            -1.18,
+            -0.93,
+            -0.68,
+            -0.43,
+            -0.18,
+            0.07,
+            0.32,
+            0.57,
+            0.82,
+            1.07,
+            1.32,
+            1.57,
+            1.82,
+            2.07,
+            2.32,
+            2.57,
+            2.82,
+            3.07,
+            3.32,
+            3.57,
+            3.82,
+            4.07,
+            4.32,
+            4.57,
+            4.82,
+            5.07,
+            5.32,
+            5.57,
+            5.82,
+            6.07,
+            6.32,
+            6.57,
+            6.82,
+            7.07,
+            7.32,
+            7.57,
+            7.82,
+            8.07,
+            8.32,
+            8.57,
+            8.82,
+            9.07,
+            9.32,
+            9.57,
+            9.82,
+            10.07,
+            10.32,
+            10.57,
+            10.82,
+            11.07,
+            11.32,
+            11.57,
+            11.82,
+            12.07,
+            12.32,
+            12.57,
+            12.82,
+            13.07,
+            13.32,
+            13.57,
+            13.82,
+            14.07,
+            14.32,
+            14.57,
+            14.82,
+            15.07,
+            15.32,
+            15.57,
+            15.82,
+            16.07,
+            16.32,
+            16.57,
+            16.82,
+            17.07,
+            17.32,
+            17.57,
+            17.82,
+            18.07,
+            18.32,
+            18.57,
+            18.82,
+            19.07,
+            19.32
+          ],
+          "darkness": [
+            12.15,
+            12.26,
+            11.74,
+            11.18,
+            10.64,
+            10.07,
+            9.64,
+            9.3,
+            8.97,
+            8.63,
+            8.3,
+            8.42,
+            8.53,
+            8.69,
+            8.93,
+            9.12,
+            9.35,
+            9.57,
+            9.8,
+            9.98,
+            9.8,
+            9.57,
+            9.3,
+            9.08,
+            8.85,
+            8.63,
+            8.4,
+            8.18,
+            8.05,
+            8.27,
+            8.5,
+            8.72,
+            8.84,
+            9.12,
+            9.47,
+            9.81,
+            10.15,
+            10.39,
+            10.46,
+            10.58,
+            10.75,
+            10.88,
+            10.68,
+            10.53,
+            10.48,
+            10.52,
+            10.79,
+            11.3,
+            11.87,
+            12.48,
+            13.06,
+            13.96,
+            15.01,
+            16.21,
+            17.56,
+            20.02,
+            23.59,
+            27.41,
+            31.47,
+            36.06,
+            42.92,
+            49.83,
+            56.79,
+            63.8,
+            70.08,
+            75.68,
+            81.03,
+            86.14,
+            90.4,
+            92.19,
+            93.82,
+            95.31,
+            96.65,
+            97.0,
+            97.0,
+            97.0,
+            97.0,
+            96.69,
+            95.49,
+            94.19,
+            92.79,
+            91.3,
+            87.6,
+            83.19,
+            78.48,
+            73.48,
+            67.58,
+            60.49,
+            53.35,
+            46.16,
+            38.92,
+            33.38,
+            28.21,
+            23.28,
+            18.6,
+            15.57,
+            14.52,
+            13.58,
+            12.73,
+            12.0,
+            12.11,
+            12.16,
+            12.16,
+            12.11,
+            11.89,
+            11.49,
+            11.13,
+            10.82,
+            10.58,
+            10.47,
+            10.36,
+            10.25,
+            10.14,
+            10.02,
+            9.94,
+            9.77,
+            9.51,
+            9.08,
+            8.41,
+            7.74,
+            7.08,
+            6.41,
+            5.92,
+            5.51,
+            5.09,
+            4.63,
+            4.1,
+            3.55,
+            3.05,
+            2.6,
+            2.2,
+            2.24,
+            2.5,
+            2.86,
+            3.17,
+            3.37,
+            3.48,
+            3.59,
+            3.7,
+            3.81,
+            3.92,
+            3.99,
+            3.91,
+            3.78,
+            3.52,
+            3.18,
+            2.85,
+            2.51,
+            2.22,
+            2.32,
+            2.5,
+            2.95,
+            3.39,
+            3.78,
+            4.11
+          ],
+          "baseline": 6.2,
+          "half": 51.6,
+          "left_px": -3.868,
+          "right_px": 2.879,
+          "width_px": 6.747,
+          "normal": [
+            -0.4375825963750102,
+            -0.8991782200152009
+          ],
+          "at": [
+            1143.0,
+            263.0
+          ],
+          "width_mm": 0.844,
+          "px_per_mm": 7.994800072562839
+        }
+      }
+    },
+    {
+      "key": "pattern",
+      "title": "Read the crack pattern",
+      "summary": "Engineers read direction as well as width. Directions are measured against the marker's edges. The widest crack runs diagonal: Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
+      "status": "ok",
+      "duration_ms": 3.3,
+      "image_url": "/files/scans/scn_0824ff6920/stages/09-pattern.jpg",
+      "metrics": [
+        {
+          "label": "Crack 1",
+          "value": "diagonal, 27\u00b0 off horizontal"
+        }
+      ],
+      "details": null
+    },
+    {
+      "key": "compare",
+      "title": "Compare with the last scan of this spot",
+      "summary": "This is the first scan of this spot, so there is nothing to compare yet. Scan the same crack again in about 30 days to see whether it is growing.",
+      "status": "skip",
+      "duration_ms": 0.1,
+      "image_url": null,
+      "metrics": [],
+      "details": null
+    },
+    {
+      "key": "risk",
+      "title": "Decide the risk",
+      "summary": "Low risk. The width sets the damage category; real growth raises the level. The crack pattern is passed on to the engineer but never changes the level.",
+      "status": "ok",
+      "duration_ms": 0.0,
+      "image_url": null,
+      "metrics": [
+        {
+          "label": "Damage category",
+          "value": "1 (Very slight)"
+        },
+        {
+          "label": "Risk level",
+          "value": "Low"
+        }
+      ],
+      "details": {
+        "level": "low",
+        "reasons": [
+          "Widest crack 0.84 mm: category 1 (Very slight).",
+          "Widest crack runs diagonal (relative to the marker). Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
+          "First scan at this location: rescan in 30 days to check for growth."
+        ]
+      }
+    }
+  ]
 }

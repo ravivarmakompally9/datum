@@ -24,6 +24,24 @@ an engineer before the monsoon, not after.
 4. **Triages risk**: combines the width category (BRE Digest 251 crack-damage scale, 0–5) with the growth rate. A small crack that is widening fast ranks above a large one that is stable. Growth only counts when it exceeds the measurement noise floor (at least 0.2 mm) over at least 7 days, so re-photographing an unchanged crack cannot raise a false alarm. Growth currently compares the widest crack per scan, so a new false detection could look like growth; automatic crack matching fixes this (see roadmap).
 5. **Is honest about its limits**: no marker means no mm values; cracks thinner than the photo can resolve are flagged; every result says it is triage, not a structural assessment.
 
+## What happens to a photo
+
+Every scan records each step the server runs, with a picture, the real numbers and the time it took. The app replays them at `/scans/{id}/pipeline` (it opens automatically after an upload), and `GET /scans/{id}` returns them in `stages`.
+
+| # | Step | What it does |
+|---|---|---|
+| 1 | Check the photo | Focus per tile, brightness, glare and contrast. Warns, never blocks. |
+| 2 | Find the printed marker | Detects the 50 mm ArUco marker and its four corners. |
+| 3 | Straighten the photo and set the scale | Homography from the corners: a face-on view and pixels per mm. |
+| 4 | Map what is darker than the wall around it | Morphological closing minus the image, so wide shadows cancel out. |
+| 5 | Pick candidate crack pixels | Hysteresis threshold set from this wall's own texture noise. |
+| 6 | Keep only crack-shaped regions | Drops specks, short marks, blobs and straight even lines (joints, edges), and says why. |
+| 7 | Trace each crack's centre line | Skeleton with spur pruning; length from chain-code weights. |
+| 8 | Measure the width across the crack | Hundreds of perpendicular darkness profiles; width at half depth (FWHM), to a quarter pixel. |
+| 9 | Read the crack pattern | Vertical, horizontal, diagonal or stepped, relative to the marker. Information only. |
+| 10 | Compare with the last scan of this spot | Change in mm against the measurement noise, and the rate per 30 days. |
+| 11 | Decide the risk | Damage category from the width, raised by real growth. |
+
 ## Status: what is built vs. the roadmap
 
 | Built and tested (Round 1) | Roadmap (Grand Finale and beyond) |
@@ -32,7 +50,7 @@ an engineer before the monsoon, not after.
 | Crack segmentation (classical, no model weights needed) behind a pluggable `Segmenter` interface | A learned crack model (U-Net on Crack500/DeepCrack) and SAM refinement behind the same interface |
 | Sub-pixel width (FWHM across the crack), chain-code length | Automatic matching of the same crack across scans (today: user-chosen location tag) |
 | Growth tracking and risk triage by location and building | AI agent that drafts the engineer's report and escalates to the ward office |
-| Mobile web app: guided phone capture, measured result, crack history chart, priority list | Offline capture and Marathi/Hindi UI for society members |
+| Mobile web app: guided phone capture, step-by-step replay of the measurement, measured result, crack history chart, priority list | Offline capture and Marathi/Hindi UI for society members |
 | REST API, SQLite store, printable marker, demo data, tests | Ward-level risk map; spalling, exposed rebar and seepage detection |
 
 ## Measurement accuracy
@@ -102,7 +120,8 @@ See [docs/architecture.md](docs/architecture.md).
 ```
 structscan-ai/
 ├── backend/
-│   ├── structscan/     # measurement core: scale.py, segment.py, measure.py, risk.py, pipeline.py
+│   ├── structscan/     # measurement core: quality, scale, segment, measure, pattern, risk, pipeline
+│   │                   # plus trace.py (step recording) and visual.py (step pictures)
 │   ├── app/            # FastAPI app, schemas (the contract), SQLite store
 │   ├── tests/          # synthetic-wall generator, accuracy and API tests
 │   └── tools/          # accuracy report, demo seeding, contract export

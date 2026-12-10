@@ -57,6 +57,10 @@ class CrackOut(BaseModel):
     polygon: list[list[float]] = Field(description="Crack outline [[x, y], ...] in rectified px.")
     bbox: list[int] = Field(description="[x, y, width, height] in rectified px.")
     widest_point: list[float] | None = Field(description="[x, y] where the max width was measured.")
+    pattern: Literal["vertical", "horizontal", "diagonal", "stepped"] | None = Field(
+        default=None, description="Direction the crack runs, relative to the marker's edges. Information only.")
+    pattern_note: str | None = Field(default=None, description="What this pattern usually means, for the engineer.")
+    angle_deg: float | None = Field(default=None, description="Main direction, degrees off horizontal (0-90).")
 
 
 class Summary(BaseModel):
@@ -84,6 +88,23 @@ class RiskOut(BaseModel):
     disclaimer: str
 
 
+class StageMetric(BaseModel):
+    label: str
+    value: str
+
+
+class Stage(BaseModel):
+    """One step the pipeline ran on this photo, with what it saw and decided."""
+    key: str = Field(examples=["width"])
+    title: str
+    summary: str = Field(description="Plain-language description with this photo's real numbers.")
+    status: Literal["ok", "warn", "fail", "skip"]
+    duration_ms: float = Field(description="Server time for this step. 0 when timed with a neighbouring step (see details.timed_with).")
+    image_url: str | None = Field(description="The step's picture, longest side at most 1600 px.")
+    metrics: list[StageMetric]
+    details: dict | None = Field(default=None, description="Step-specific data, e.g. the width profile at the widest point.")
+
+
 class ScanResult(BaseModel):
     id: str = Field(examples=["scn_3f9a1c2b7d"])
     building_id: str
@@ -98,6 +119,7 @@ class ScanResult(BaseModel):
     risk: RiskOut | None = Field(description="Null when there is no mm scale or no crack found.")
     warnings: list[ApiWarning]
     processing_ms: int
+    stages: list[Stage] = Field(default_factory=list, description="Every pipeline step, in order. Empty for scans made before steps were recorded.")
 
 
 class HistoryPoint(BaseModel):

@@ -22,6 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 
 from structscan import analyze, load_image
+from structscan.trace import Trace
 from structscan.risk import ACTIVE_GROWTH_MM_PER_30D, LEVELS, MIN_CHANGE_MM, assess, growth_significance, width_category
 from structscan.scale import ARUCO_DICT_ID, DEFAULT_COIN_MM, DEFAULT_MARKER_MM
 
@@ -201,7 +202,8 @@ async def create_scan(
         raise ApiError(422, "VALIDATION_ERROR", "captured_at must be an ISO 8601 date-time.")
     _ensure_building(b_id)
 
-    a = analyze(img, marker_mm=marker_size_mm, coin_mm=coin_diameter_mm, scale_mode=scale_mode)
+    trace = Trace()
+    a = analyze(img, marker_mm=marker_size_mm, coin_mm=coin_diameter_mm, scale_mode=scale_mode, trace=trace)
 
     scan_id = f"scn_{secrets.token_hex(5)}"
     folder = store.scan_dir(scan_id)
@@ -210,7 +212,8 @@ async def create_scan(
     cv2.imwrite(str(folder / "overlay.jpg"), a.overlay, [cv2.IMWRITE_JPEG_QUALITY, 88])
     cv2.imwrite(str(folder / "mask.png"), a.mask)
 
-    warnings = [{"code": w.code, "message": w.message} for w in a.scale.warnings]
+    warnings = [{"code": code, "message": msg} for code, msg in (a.quality.issues if a.quality else [])]
+    warnings += [{"code": w.code, "message": w.message} for w in a.scale.warnings]
     cracks = []
     for c in a.cracks:
         w_mm = a.mm(c.width_max_px)
@@ -223,6 +226,7 @@ async def create_scan(
             "width_category": cat[0] if cat else None, "category_label": cat[1] if cat else None,
             "confidence": c.confidence, "polygon": [[round(x, 1), round(y, 1)] for x, y in c.polygon],
             "bbox": [int(v) for v in c.bbox], "widest_point": c.widest_point,
+            **_pattern_fields(a.patterns.get(c.id)),
         })
     if any(c["below_resolution"] for c in cracks):
         warnings.append({"code": "BELOW_RESOLUTION", "message": (
@@ -237,6 +241,7 @@ async def create_scan(
     summary = {"crack_count": len(cracks), "max_width_mm": max_width,
                "total_length_mm": round(sum(lengths), 1) if lengths else None}
 
+    trace.restart_clock()
     growth = None
     prev = store.previous_scan(b_id, tag, captured)
     if prev is not None:
@@ -257,8 +262,12 @@ async def create_scan(
         if growth and growth["rate_mm_per_30d"] is not None:
             effective_rate = growth["rate_mm_per_30d"] if growth["significant"] else 0.0
         r = assess(max_width, effective_rate, has_previous=growth is not None)
+        reasons = list(r.reasons)
+        if cracks and cracks[0].get("pattern"):
+            reasons.insert(1, f"Widest crack runs {cracks[0]['pattern']} (relative to the marker). {cracks[0]['pattern_note']}")
         risk = {"level": r.level, "width_category": r.width_category, "category_label": r.category_label,
-                "reasons": r.reasons, "disclaimer": r.disclaimer}
+                "reasons": reasons, "disclaimer": r.disclaimer}
+    _trace_compare_and_risk(trace, growth, prev, max_width, risk)
 
     h, w = a.scale.rectified.shape[:2]
     result = {
@@ -277,9 +286,84 @@ async def create_scan(
         },
         "cracks": cracks, "summary": summary, "growth": growth, "risk": risk, "warnings": warnings,
         "processing_ms": int((time.perf_counter() - started) * 1000),
+        "stages": _save_stages(trace, scan_id, folder),
     }
     store.insert_scan(result)
     return result
+
+
+STAGE_ORDER = ["quality", "marker", "rectify", "darkness", "candidates", "filter", "length", "width",
+               "pattern", "compare", "risk"]
+
+
+def _pattern_fields(p: dict | None) -> dict:
+    if not p:
+        return {"pattern": None, "pattern_note": None, "angle_deg": None}
+    a = p["angle_deg"]
+    return {"pattern": p["pattern"], "pattern_note": p["note"], "angle_deg": round(min(a, 180 - a), 1)}
+
+
+def _trace_compare_and_risk(trace: Trace, growth: dict | None, prev: dict | None, max_width: float | None, risk: dict | None) -> None:
+    if growth and prev:
+        change, sig = growth["max_width_change_mm"], growth["significant"]
+        days = growth["days_since_previous"]
+        if change is None:
+            verdict = "No width to compare."
+        elif growth["rate_mm_per_30d"] is None:
+            verdict = f"The scans are only {days:.0f} days apart, too close together to judge a rate."
+        elif sig:
+            verdict = f"That is more than the {growth['noise_floor_mm']} mm measurement noise, so it counts as real growth: {growth['rate_mm_per_30d']:.2f} mm a month."
+        else:
+            verdict = f"That is within the {growth['noise_floor_mm']} mm measurement noise, so it counts as stable."
+        trace.add(
+            "compare", "Compare with the last scan of this spot",
+            f"The last scan here was {days:.0f} days ago, with a widest crack of {growth['previous_max_width_mm']} mm. "
+            f"Now it is {max_width} mm, a change of {change:+.2f} mm. {verdict}" if change is not None else verdict,
+            status="warn" if sig and (change or 0) > 0 else "ok",
+            metrics=[("Last scan", f"{growth['previous_max_width_mm']} mm, {days:.0f} days ago"),
+                     ("Now", f"{max_width} mm"), ("Change", f"{change:+.2f} mm" if change is not None else "–"),
+                     ("Measurement noise", f"±{growth['noise_floor_mm']} mm"),
+                     ("Rate", f"{growth['rate_mm_per_30d']:.2f} mm per 30 days" if growth["rate_mm_per_30d"] is not None else "–")],
+            details={"previous_scan_id": prev["id"], "previous_overlay_url": prev["image"]["overlay_url"],
+                     "previous_max_width_mm": growth["previous_max_width_mm"], "max_width_mm": max_width,
+                     "change_mm": change, "days": days, "noise_floor_mm": growth["noise_floor_mm"], "significant": sig},
+        )
+    else:
+        trace.add(
+            "compare", "Compare with the last scan of this spot",
+            "This is the first scan of this spot, so there is nothing to compare yet. "
+            "Scan the same crack again in about 30 days to see whether it is growing.",
+            status="skip",
+        )
+    if risk:
+        trace.add(
+            "risk", "Decide the risk",
+            f"{risk['level'].capitalize()} risk. The width sets the damage category; real growth raises the level. "
+            "The crack pattern is passed on to the engineer but never changes the level.",
+            status="warn" if risk["level"] in ("high", "critical") else "ok",
+            metrics=[("Damage category", f"{risk['width_category']} ({risk['category_label']})"),
+                     ("Risk level", risk["level"].capitalize())],
+            details={"level": risk["level"], "reasons": risk["reasons"]},
+        )
+    else:
+        trace.add("risk", "Decide the risk",
+                  "No risk level: there is no millimetre scale or no crack in this photo.", status="skip")
+
+
+def _save_stages(trace: Trace, scan_id: str, folder) -> list[dict]:
+    stages = sorted(trace.stages, key=lambda st: STAGE_ORDER.index(st.key) if st.key in STAGE_ORDER else 99)
+    (folder / "stages").mkdir(exist_ok=True)
+    out = []
+    for i, st in enumerate(stages, start=1):
+        url = None
+        if st.image is not None:
+            name = f"{i:02d}-{st.key}.jpg"
+            cv2.imwrite(str(folder / "stages" / name), st.image, [cv2.IMWRITE_JPEG_QUALITY, 86])
+            url = _file_url(scan_id, f"stages/{name}")
+        out.append({"key": st.key, "title": st.title, "summary": st.summary, "status": st.status,
+                    "duration_ms": st.duration_ms, "image_url": url,
+                    "metrics": [{"label": k, "value": v} for k, v in st.metrics], "details": st.details})
+    return out
 
 
 @app.get("/scans/{scan_id}", response_model=ScanResult, responses=ERRORS)

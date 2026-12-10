@@ -98,3 +98,25 @@ def test_parallel_reads_do_not_collide(client):
     with ThreadPoolExecutor(max_workers=12) as pool:
         codes = list(pool.map(lambda _: client.get(url).status_code, range(60)))
     assert set(codes) == {200}
+
+
+def test_every_pipeline_step_is_recorded(client):
+    r = client.post("/scans", data={"building_id": "Sai Niwas B", "location_tag": "Lobby column"},
+                    files={"image": ("wall.jpg", _jpeg([1.2, 3.0], 41), "image/jpeg")})
+    assert r.status_code == 201, r.text
+    first = r.json()
+    keys = [s["key"] for s in first["stages"]]
+    assert keys == ["quality", "marker", "rectify", "darkness", "candidates", "filter", "length", "width",
+                    "pattern", "compare", "risk"]
+    by_key = {s["key"]: s for s in first["stages"]}
+    for key in ("quality", "marker", "rectify", "darkness", "candidates", "filter", "length", "width", "pattern"):
+        url = by_key[key]["image_url"]
+        assert url, key
+        r = client.get(url)
+        assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg", key
+    assert by_key["compare"]["status"] == "skip"  # first scan of a new spot
+    profile = by_key["width"]["details"]["profile"]
+    assert profile["width_mm"] == pytest.approx(first["cracks"][0]["width_max_mm"], abs=0.3)
+    assert first["cracks"][0]["pattern"] in ("vertical", "horizontal", "diagonal", "stepped")
+    # Recorded steps come back unchanged when the scan is read again.
+    assert client.get(f"/scans/{first['id']}").json()["stages"] == first["stages"]

@@ -12,12 +12,16 @@ from it, so measurement accuracy does not depend on how tight the mask is.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
+
+import time
 
 import cv2
 import numpy as np
 from skimage.filters import apply_hysteresis_threshold
+
+from . import visual
 
 
 @dataclass
@@ -27,6 +31,13 @@ class Segmentation:
     response: np.ndarray  # float32 local darkness
     noise: float  # robust noise level of ``response``
     threshold: float
+    # Kept for the step-by-step view; they do not affect measurement.
+    low_threshold: float = 0.0
+    kernel_px: int = 0
+    candidates: np.ndarray | None = None  # int32 labels of every region that passed the threshold
+    candidate_reasons: list[str | None] = field(default_factory=list)  # None = kept; index = candidate label
+    candidate_to_crack: np.ndarray | None = None  # candidate label -> crack id (0 = rejected)
+    filter_ms: float = 0.0
 
 
 class Segmenter(Protocol):
@@ -60,7 +71,7 @@ class ClassicalSegmenter:
         self.min_length_mm = min_length_mm
         self.min_elongation = min_elongation
 
-    def segment(self, gray: np.ndarray, exclusion: np.ndarray, px_per_mm: float | None) -> Segmentation:
+    def segment(self, gray: np.ndarray, exclusion: np.ndarray, px_per_mm: float | None, trace=None) -> Segmentation:
         h, w = gray.shape
         if px_per_mm:
             kernel = int(2.5 * self.max_crack_width_mm * px_per_mm) | 1
@@ -78,30 +89,66 @@ class ClassicalSegmenter:
         high = max(med + 6.0 * noise, 10.0)
         low = max(med + 3.0 * noise, 5.0)
 
+        if trace is not None:
+            window = f"{kernel / px_per_mm:.0f} mm" if px_per_mm else f"{kernel} px"
+            trace.add(
+                "darkness", "Map what is darker than the wall around it",
+                f"Each pixel is compared with the wall within a {window} window. Bright means darker than "
+                "its surroundings, which is what a crack looks like. Shadows and paint changes wider than "
+                "the window cancel out.",
+                image=lambda: visual.draw_darkness(response, exclusion, high),
+                metrics=[("Comparison window", window), ("Wall texture noise", f"{noise:.1f} grey levels"),
+                         ("Strong-crack level", f"{high:.1f}"), ("Weak-crack level", f"{low:.1f}")],
+            )
+
         mask = apply_hysteresis_threshold(response, low, high) & valid
         mask = cv2.morphologyEx(mask.astype(np.uint8) * 255, cv2.MORPH_CLOSE,
                                 cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
 
         n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+        if trace is not None:
+            share = 100.0 * np.count_nonzero(mask) / max(1, np.count_nonzero(valid))
+            trace.add(
+                "candidates", "Pick candidate crack pixels",
+                f"Pixels clearly darker than the wall's own texture (6 times its noise) start a candidate. "
+                f"Neighbours that are at least 3 times the noise join it, so a crack stays in one piece "
+                f"where it fades. That gives {n - 1} candidate regions.",
+                image=lambda: visual.draw_candidates(labels, exclusion),
+                metrics=[("Candidate regions", str(n - 1)), ("Share of the wall", f"{share:.2f}%")],
+            )
+
+        t_filter = time.perf_counter()
         keep = np.zeros(n, np.int32)
+        reasons: list[str | None] = ["background"] + [None] * (n - 1)
         next_id = 0
         for i in range(1, n):
             area = stats[i, cv2.CC_STAT_AREA]
             if area < 15:
+                reasons[i] = "speck"
                 continue
             x, y = stats[i, cv2.CC_STAT_LEFT], stats[i, cv2.CC_STAT_TOP]
             bw, bh = stats[i, cv2.CC_STAT_WIDTH], stats[i, cv2.CC_STAT_HEIGHT]
             if 1.5 * max(bw, bh) < min_len_px:  # cheap pre-filter; wiggly cracks are longer than their box
+                reasons[i] = "too short"
                 continue
             ys, xs = np.nonzero(labels[y:y + bh, x:x + bw] == i)
             pts = np.column_stack([xs, ys]).astype(np.float32)
             (_, _), (rw, rh), _ = cv2.minAreaRect(pts)
             long_side = max(rw, rh, 1.0)
             elongation = long_side * long_side / area
-            if long_side < min_len_px or elongation < self.min_elongation:
+            if long_side < min_len_px:
+                reasons[i] = "too short"
+                continue
+            if elongation < self.min_elongation:
+                reasons[i] = "blob or stain, not line-shaped"
                 continue
             next_id += 1
             keep[i] = next_id
+        candidates = labels
         labels = keep[labels]
 
-        return Segmentation(labels=labels, count=next_id, response=response, noise=noise, threshold=high)
+        return Segmentation(
+            labels=labels, count=next_id, response=response, noise=noise, threshold=high,
+            low_threshold=low, kernel_px=kernel, candidates=candidates, candidate_reasons=reasons,
+            candidate_to_crack=keep, filter_ms=round((time.perf_counter() - t_filter) * 1000, 1),
+        )

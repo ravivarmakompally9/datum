@@ -29,7 +29,12 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
           <h1 className="wide text-3xl font-bold tracking-tight">{placeName(scan.location_tag)}</h1>
           <p className="text-steel">Scanned {date(scan.captured_at)}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {(scan.stages?.length ?? 0) > 0 && (
+            <Link href={`/scans/${scan.id}/pipeline`} className="rounded-md border border-survey bg-survey-tint px-3 py-2 text-sm font-semibold text-survey hover:bg-survey-tint/70">
+              How it was measured
+            </Link>
+          )}
           <Link href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}`} className="rounded-md border border-hairline bg-paper px-3 py-2 text-sm font-semibold hover:bg-slab">
             Crack history
           </Link>

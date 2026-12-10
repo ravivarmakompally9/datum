@@ -9,7 +9,7 @@ the segmenter drew the mask.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import cv2
 import numpy as np
@@ -30,6 +30,10 @@ class Crack:
     polygon: list[list[float]]  # outline, image coords
     bbox: list[int]  # x, y, w, h
     widest_point: list[float] | None  # x, y
+    # Kept for the step-by-step view and the crack pattern; they do not affect the numbers above.
+    centerline: np.ndarray = field(default_factory=lambda: np.zeros((0, 2)))  # (N, 2) x, y image coords
+    samples: list[tuple[float, float, float, float, float]] = field(default_factory=list)  # x, y, width_px, nx, ny
+    widest_profile: dict | None = None
 
 
 def skeleton_length(skel: np.ndarray) -> float:
@@ -92,6 +96,13 @@ def prune_spurs(skel: np.ndarray, max_spur_px: float, rounds: int = 3) -> np.nda
 
 def _fwhm(profile: np.ndarray, ts: np.ndarray, core: float) -> tuple[float, float] | None:
     """Return (width, amplitude) of the dark peak at the profile centre, or None."""
+    res = _fwhm_detail(profile, ts, core)
+    return None if res is None else (res["width"], res["amp"])
+
+
+def _fwhm_detail(profile: np.ndarray, ts: np.ndarray, core: float) -> dict | None:
+    """Full-width-at-half-maximum of the dark peak at the profile centre, with the
+    baseline, half level and the two crossing points (for drawing the measurement)."""
     n = len(profile)
     tail = max(3, n // 6)
     baseline = float(np.median(np.concatenate([profile[:tail], profile[-tail:]])))
@@ -119,7 +130,8 @@ def _fwhm(profile: np.ndarray, ts: np.ndarray, core: float) -> tuple[float, floa
         f = (half - a) / (b - a) if b != a else 0.5
         return ts[i_out] + f * (ts[i_in] - ts[i_out])
 
-    return cross(right, right - 1) - cross(left, left + 1), amp
+    lt, rt = cross(left, left + 1), cross(right, right - 1)
+    return {"width": rt - lt, "amp": amp, "baseline": baseline, "half": half, "left": lt, "right": rt}
 
 
 def measure_crack(
@@ -155,7 +167,7 @@ def measure_crack(
     step = max(1, len(order) // MAX_SAMPLES_PER_CRACK)
     sample_idx = order[::step]
 
-    widths, amps, where = [], [], []
+    widths, amps, where, normals, profiles = [], [], [], [], []
     for k in sample_idx:
         x, y = sx[k], sy[k]
         d = float(dist[y, x])
@@ -174,15 +186,17 @@ def measure_crack(
         gx = ox + x + ts * normal[0]
         gy = oy + y + ts * normal[1]
         profile = map_coordinates(response, [gy, gx], order=1, mode="nearest")
-        res = _fwhm(profile, ts, core=d + 2.0)
-        if res is None:
+        detail = _fwhm_detail(profile, ts, core=d + 2.0)
+        if detail is None:
             continue
-        width, amp = res
+        width, amp = detail["width"], detail["amp"]
         if amp < 3.0 * noise or width <= 0 or width > 2 * half_len:
             continue
         widths.append(width)
         amps.append(amp)
         where.append((ox + x, oy + y))
+        normals.append((float(normal[0]), float(normal[1])))
+        profiles.append((ts, profile, detail))
 
     contours, _ = cv2.findContours(comp_u8, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     contour = max(contours, key=cv2.contourArea)
@@ -192,22 +206,35 @@ def measure_crack(
     polygon = [[float(px + ox), float(py + oy)] for px, py in approx]
     bx, by, bw, bh = cv2.boundingRect(contour)
 
+    centerline = np.column_stack([sx + ox, sy + oy]).astype(np.float64)
+    samples = [(float(px), float(py), float(wd), n[0], n[1]) for (px, py), wd, n in zip(where, widths, normals)]
+
     valid_frac = len(widths) / max(1, len(sample_idx))
     if widths:
         w = np.asarray(widths)
         p95 = float(np.percentile(w, 95))
-        widest = where[int(np.argmin(np.abs(w - p95)))]
+        k_widest = int(np.argmin(np.abs(w - p95)))
+        widest = where[k_widest]
+        ts_w, prof_w, det_w = profiles[k_widest]
+        widest_profile = {
+            "t_px": [round(float(t), 2) for t in ts_w], "darkness": [round(float(v), 2) for v in prof_w],
+            "baseline": round(det_w["baseline"], 2), "half": round(det_w["half"], 2),
+            "left_px": round(det_w["left"], 3), "right_px": round(det_w["right"], 3),
+            "width_px": round(det_w["width"], 3), "normal": list(normals[k_widest]),
+            "at": [float(widest[0]), float(widest[1])],
+        }
         snr = float(np.median(amps)) / max(noise, 1e-3)
         confidence = round(0.5 * valid_frac + 0.5 * min(1.0, snr / 15.0), 2)
         return Crack(
             id=crack_id, length_px=length, width_max_px=p95, width_median_px=float(np.median(w)),
             width_samples=len(widths), confidence=confidence, polygon=polygon,
             bbox=[bx + ox, by + oy, bw, bh], widest_point=[float(widest[0]), float(widest[1])],
+            centerline=centerline, samples=samples, widest_profile=widest_profile,
         )
     return Crack(
         id=crack_id, length_px=length, width_max_px=None, width_median_px=None, width_samples=0,
         confidence=round(0.2 * valid_frac, 2), polygon=polygon, bbox=[bx + ox, by + oy, bw, bh],
-        widest_point=None,
+        widest_point=None, centerline=centerline,
     )
 
 

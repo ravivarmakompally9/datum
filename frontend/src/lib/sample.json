@@ -1,10 +1,10 @@
 {
  "scan": {
-  "id": "scn_7be0f1cfe0",
+  "id": "scn_2f6cc1cf61",
   "building_id": "sai-niwas-b",
   "location_tag": "stair-left-wall",
   "captured_at": "2026-11-20T10:30:00Z",
-  "created_at": "2026-12-09T16:50:54Z",
+  "created_at": "2026-12-10T06:16:25Z",
   "scale": {
    "source": "aruco",
    "px_per_mm": 7.995,
@@ -303,7 +303,10 @@
     "widest_point": [
      1108.0,
      351.0
-    ]
+    ],
+    "pattern": "horizontal",
+    "pattern_note": "Horizontal cracks can come from sideways pressure on a wall or from bending. Show them to an engineer if they widen.",
+    "angle_deg": 5.0
    },
    {
     "id": 2,
@@ -520,7 +523,10 @@
     "widest_point": [
      1736.0,
      329.0
-    ]
+    ],
+    "pattern": "diagonal",
+    "pattern_note": "Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
+    "angle_deg": 21.4
    }
   ],
   "summary": {
@@ -529,7 +535,7 @@
    "total_length_mm": 117.9
   },
   "growth": {
-   "previous_scan_id": "scn_6b43e841a5",
+   "previous_scan_id": "scn_826469b67f",
    "previous_captured_at": "2026-10-20T10:30:00Z",
    "days_since_previous": 31.0,
    "previous_max_width_mm": 2.25,
@@ -544,13 +550,15 @@
    "category_label": "Slight",
    "reasons": [
     "Widest crack 3.65 mm: category 2 (Slight).",
+    "Widest crack runs horizontal (relative to the marker). Horizontal cracks can come from sideways pressure on a wall or from bending. Show them to an engineer if they widen.",
     "Widening fast: +1.35 mm per 30 days.",
     "Recommend inspection by a structural engineer."
    ],
    "disclaimer": "Automated triage from photo measurements, not a structural assessment. A licensed structural engineer must inspect before any decision about the building."
   },
   "warnings": [],
-  "processing_ms": 137
+  "processing_ms": 217,
+  "stages": []
  },
  "history": [
   {

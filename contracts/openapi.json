@@ -823,6 +823,48 @@
             ],
             "title": "Widest Point",
             "description": "[x, y] where the max width was measured."
+          },
+          "pattern": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "vertical",
+                  "horizontal",
+                  "diagonal",
+                  "stepped"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pattern",
+            "description": "Direction the crack runs, relative to the marker's edges. Information only."
+          },
+          "pattern_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pattern Note",
+            "description": "What this pattern usually means, for the engineer."
+          },
+          "angle_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Angle Deg",
+            "description": "Main direction, degrees off horizontal (0-90)."
           }
         },
         "type": "object",
@@ -1375,6 +1417,14 @@
           "processing_ms": {
             "type": "integer",
             "title": "Processing Ms"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/Stage"
+            },
+            "type": "array",
+            "title": "Stages",
+            "description": "Every pipeline step, in order. Empty for scans made before steps were recorded."
           }
         },
         "type": "object",
@@ -1394,6 +1444,103 @@
           "processing_ms"
         ],
         "title": "ScanResult"
+      },
+      "Stage": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "examples": [
+              "width"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "Plain-language description with this photo's real numbers."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warn",
+              "fail",
+              "skip"
+            ],
+            "title": "Status"
+          },
+          "duration_ms": {
+            "type": "number",
+            "title": "Duration Ms",
+            "description": "Server time for this step. 0 when timed with a neighbouring step (see details.timed_with)."
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url",
+            "description": "The step's picture, longest side at most 1600 px."
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/StageMetric"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details",
+            "description": "Step-specific data, e.g. the width profile at the widest point."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "summary",
+          "status",
+          "duration_ms",
+          "image_url",
+          "metrics"
+        ],
+        "title": "Stage",
+        "description": "One step the pipeline ran on this photo, with what it saw and decided."
+      },
+      "StageMetric": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "StageMetric"
       },
       "Summary": {
         "properties": {
