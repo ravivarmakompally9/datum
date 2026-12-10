@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { RiskLevel } from "@/lib/api";
 import { RISK_COLOR, RISK_LABEL } from "@/lib/format";
+import { SlowNote } from "./slow-note";
 
 export function RiskTag({ level, size = "md" }: { level: RiskLevel | null | undefined; size?: "sm" | "md" | "lg" }) {
   const pad = size === "lg" ? "px-3.5 py-1.5 text-[0.95rem]" : size === "sm" ? "px-2.5 py-0.5 text-xs" : "px-3 py-1 text-sm";
@@ -21,9 +22,12 @@ export function RiskTag({ level, size = "md" }: { level: RiskLevel | null | unde
 
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="flex items-center gap-3 py-16 text-steel" role="status">
-      <span className="size-4 animate-spin rounded-full border-2 border-hairline border-t-survey" aria-hidden="true" />
-      {label}…
+    <div className="py-16" role="status">
+      <div className="flex items-center gap-3 text-steel">
+        <span className="size-4 animate-spin rounded-full border-2 border-hairline border-t-survey" aria-hidden="true" />
+        {label}…
+      </div>
+      <SlowNote className="mt-3 max-w-md" />
     </div>
   );
 }

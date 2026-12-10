@@ -3,6 +3,7 @@ import { Archivo } from "next/font/google";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import { TabBar } from "@/components/tab-bar";
+import { WakeBackend } from "@/components/slow-note";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
         </main>
         <TabBar />
+        <WakeBackend />
         <footer className="hidden border-t border-hairline/70 sm:block">
           <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-steel sm:flex-row sm:justify-between sm:px-6">
             <p>StructScan is a triage aid. A licensed structural engineer must inspect before any decision about a building.</p>

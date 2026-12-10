@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError, type Building, type Scan } from "@/lib/api";
 import { placeName } from "@/lib/format";
 import { CameraIcon } from "./site-nav";
+import { SlowNote } from "./slow-note";
 import { useApi } from "@/lib/use-api";
 import { Panel } from "./ui";
 
@@ -251,6 +252,7 @@ export function NewScan() {
               {busy ? `${STAGES[stage]}…` : "Measure crack"}
             </button>
             {!file && <p className="mt-2 text-center text-sm text-steel">Add a photo to continue.</p>}
+            {busy && <SlowNote after={8000} className="mt-2 text-center" />}
           </div>
         </div>
       </form>
