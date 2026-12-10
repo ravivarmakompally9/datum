@@ -2,15 +2,15 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "StructScan",
-    short_name: "StructScan",
+    name: "Datum",
+    short_name: "Datum",
     description: "Measure building cracks in millimetres from a phone photo and see which ones are widening.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f1f2ef",
-    theme_color: "#f1f2ef",
+    background_color: "#f5f1ff",
+    theme_color: "#f5f1ff",
     categories: ["utilities", "productivity"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

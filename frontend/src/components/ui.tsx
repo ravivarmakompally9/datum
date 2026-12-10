@@ -12,7 +12,7 @@ export function RiskTag({ level, size = "md" }: { level: RiskLevel | null | unde
   return (
     <span
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${pad}`}
-      style={{ color, background: `color-mix(in srgb, ${color} 11%, white)` }}
+      style={{ color, background: `color-mix(in srgb, ${color} 15%, transparent)` }}
     >
       <span className="size-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
       {RISK_LABEL[level]} risk

@@ -1,4 +1,4 @@
-# StructScan
+# Datum
 
 **A phone-camera early warning for buildings at risk of collapse.**
 Photograph a crack next to a printed marker, get its width in millimetres, rescan
@@ -7,7 +7,7 @@ an engineer before the monsoon, not after.
 
 > NovaStark Hacks 2026 · Open Innovation track
 
-StructScan uses **computer vision, not a trained AI model**. Every number comes from geometry and image
+Datum uses **computer vision, not a trained AI model**. Every number comes from geometry and image
 measurement you can follow step by step: the printed marker sets the scale, the crack is found as thin
 regions darker than the wall around them, and its width is measured straight across it. That makes each
 result explainable to an engineer, and it needs no training data to start.
@@ -21,7 +21,7 @@ result explainable to an engineer, and it needs no training data to start.
 - Structural audits are infrequent and subjective. The Kurla building that collapsed in 2022 (19 deaths) had been declared dilapidated in 2013, yet a later private audit called it "repairable".
 - Between audits nobody measures anything. **A crack that is widening matters far more than one that is merely there**, and today nobody tracks that.
 
-## What StructScan does
+## What Datum does
 
 1. **Measures**: segments each crack and measures its width and length in **millimetres**, using a printed ArUco marker for scale.
 2. **Corrects perspective**: the marker's corners give a homography, so a phone held at an angle still measures correctly.
@@ -78,9 +78,9 @@ At 8 px/mm (a phone about 30 cm from the wall) the smallest reliably measurable 
 ## Crack detection on real photos
 
 The public [DeepCrack](https://github.com/yhlleo/DeepCrack) dataset: 537 real photos of cracked concrete with
-hand-drawn crack outlines (Liu et al., 2019). StructScan is not trained, so all 537 are used. Many photos are
+hand-drawn crack outlines (Liu et al., 2019). Datum is not trained, so all 537 are used. Many photos are
 crops of the same crack, so they are not 537 independent walls. The photos have no printed marker, so this checks
-that StructScan finds cracks on real surfaces, not its millimetre accuracy. A pixel counts as correct within 2 px
+that Datum finds cracks on real surfaces, not its millimetre accuracy. A pixel counts as correct within 2 px
 of the outline (`uv run python -m tools.deepcrack_eval <DeepCrack folder>`; the dataset is not included here).
 
 | Precision | Recall | F1 | Median F1 per photo | Crack found | Nothing found | Time per photo |
@@ -164,5 +164,5 @@ structscan-ai/
 
 ## Safety note
 
-StructScan is a triage and early-warning tool. It decides which buildings an engineer should
+Datum is a triage and early-warning tool. It decides which buildings an engineer should
 see first. It does not replace inspection by a licensed structural engineer.

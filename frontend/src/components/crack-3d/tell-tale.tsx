@@ -28,13 +28,13 @@ export function TellTale({ openingMm, since }: { openingMm: number | null; since
         ))}
         <line x1={8} x2={W - 8} y1={cy} y2={cy} stroke="#8d948f" strokeWidth={0.8} />
         {[-10, -5, 5, 10].map((t) => (
-          <text key={`l${t}`} x={cx + t * PX_PER_MM} y={H + 18} textAnchor="middle" fontSize={10} fill="#5f686e">{t > 0 ? `+${t}` : t}</text>
+          <text key={`l${t}`} x={cx + t * PX_PER_MM} y={H + 18} textAnchor="middle" fontSize={10} fill="var(--steel)">{t > 0 ? `+${t}` : t}</text>
         ))}
-        <text x={cx} y={H + 18} textAnchor="middle" fontSize={10} fontWeight={600} fill="#14181b">0 mm</text>
+        <text x={cx} y={H + 18} textAnchor="middle" fontSize={10} fontWeight={600} fill="var(--graphite)">0 mm</text>
 
         {/* Moving clear plate with the red crosshair */}
         <g style={{ transform: `translateX(${shift}px)`, transition: "transform 0.6s cubic-bezier(.3,.7,.2,1)" }} className="motion-reduce:transition-none">
-          <rect x={cx - 34} y={6} width={68} height={H - 12} rx={4} fill="rgba(43,85,214,0.08)" stroke="rgba(43,85,214,0.45)" />
+          <rect x={cx - 34} y={6} width={68} height={H - 12} rx={4} fill="rgba(109,61,242,0.08)" stroke="rgba(109,61,242,0.45)" />
           <line x1={cx} x2={cx} y1={6} y2={H - 6} stroke="#d7263d" strokeWidth={2} />
           <line x1={cx - 34} x2={cx + 34} y1={cy} y2={cy} stroke="#d7263d" strokeWidth={2} />
           <circle cx={cx} cy={cy} r={4} fill="none" stroke="#d7263d" strokeWidth={1.5} />

@@ -1,6 +1,6 @@
 """Compare StructScan's widths for photos of the accuracy sheet with the printed widths.
 
-    uv run python -m tools.score_test_sheet scn_abc123 scn_def456 [--api https://structscan.vercel.app/api]
+    uv run python -m tools.score_test_sheet scn_abc123 scn_def456 [--api https://datumscan.vercel.app/api]
 
 Each printed line is found by where it sits on the sheet, measured from the marker (the
 straightened photo is in the marker's frame). The sheet's own text and ruler also show up as dark
@@ -37,7 +37,7 @@ def score(scan: dict) -> list[tuple[float, float | None]]:
 
 def main() -> None:
     args = sys.argv[1:]
-    api = "https://structscan.vercel.app/api"
+    api = "https://datumscan.vercel.app/api"
     if "--api" in args:
         i = args.index("--api"); api = args[i + 1].rstrip("/"); del args[i:i + 2]
     errors = []

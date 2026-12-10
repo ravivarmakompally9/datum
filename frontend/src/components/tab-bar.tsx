@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { CameraIcon } from "./site-nav";
+import { CameraIcon, sectionOf } from "./site-nav";
 
 /** Phone-only bottom navigation, like a native app. Hidden on the scan form, which has its own action bar. */
 export function TabBar() {
@@ -17,13 +17,13 @@ export function TabBar() {
 function Tabs() {
   const path = usePathname();
   if (path === "/scan") return null;
-  const home = path === "/";
-  const buildings = path.startsWith("/buildings");
+  const home = sectionOf(path) === "home";
+  const buildings = sectionOf(path) === "buildings";
 
   return (
     <nav
       aria-label="App"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-paper/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-white/70 bg-[#f5f1ff]/85 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] text-graphite backdrop-blur-md sm:hidden"
     >
       <div className="mx-auto grid h-16 max-w-md grid-cols-3 items-center">
         <Tab href="/" label="Home" on={home} icon={<HomeIcon filled={home} />} />
@@ -31,9 +31,9 @@ function Tabs() {
           <Link
             href="/scan"
             aria-label="Scan a crack"
-            className="-mt-7 grid size-[3.75rem] place-items-center rounded-full bg-graphite text-paper shadow-[0_10px_24px_-8px_rgba(20,24,27,0.55)] ring-4 ring-concrete active:scale-95"
+            className="grid size-12 place-items-center rounded-full bg-survey text-white active:scale-95"
           >
-            <CameraIcon size={26} />
+            <CameraIcon size={24} />
           </Link>
         </div>
         <Tab href="/buildings" label="Buildings" on={buildings} icon={<BuildingIcon filled={buildings} />} />
@@ -47,7 +47,7 @@ function Tab({ href, label, on, icon }: { href: string; label: string; on: boole
     <Link
       href={href}
       aria-current={on ? "page" : undefined}
-      className={`flex flex-col items-center gap-1 text-[0.7rem] font-semibold ${on ? "text-graphite" : "text-steel"}`}
+      className={`flex flex-col items-center gap-1 text-[0.7rem] font-medium ${on ? "text-graphite" : "text-steel"}`}
     >
       {icon}
       {label}

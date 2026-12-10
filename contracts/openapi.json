@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "StructScan API",
+    "title": "Datum API",
     "description": "Measure cracks in millimetres from a phone photo, track them over time and triage building risk. Put the printed ArUco marker (GET /markers/aruco.png) next to the crack for mm accuracy.",
     "version": "0.1.0"
   },

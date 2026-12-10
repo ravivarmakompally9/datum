@@ -50,7 +50,7 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div>
-      <BackLink href={`/buildings/${scan.building_id}`}>Building</BackLink>
+      <BackLink href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}`}>Crack history</BackLink>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="wide text-[2rem] font-bold sm:text-[2.5rem]">{placeName(scan.location_tag)}</h1>
@@ -63,22 +63,19 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           {(scan.stages?.length ?? 0) > 0 && (
-            <Link href={`/scans/${scan.id}/pipeline`} className={`btn btn-md bg-survey-tint text-survey hover:bg-[#dce6fb] ${measured && scan.cracks.length ? "" : "col-span-2"}`}>
+            <Link href={`/scans/${scan.id}/pipeline`} className={`btn btn-md btn-secondary ${measured && scan.cracks.length ? "" : "col-span-2"}`}>
               How it was measured
             </Link>
           )}
           {measured && scan.cracks.length > 0 && (
             <Link
               href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}/3d?scan=${encodeURIComponent(scan.id)}`}
-              className={`btn btn-md bg-graphite text-paper hover:bg-[#2a3035] ${(scan.stages?.length ?? 0) > 0 ? "" : "col-span-2"}`}
+              className={`btn btn-md btn-secondary ${(scan.stages?.length ?? 0) > 0 ? "" : "col-span-2"}`}
             >
               View in 3D
             </Link>
           )}
-          <Link href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}`} className="btn btn-secondary btn-md">
-            Crack history
-          </Link>
-          <Link href={`/scan?building=${encodeURIComponent(scan.building_id)}&location=${encodeURIComponent(scan.location_tag)}`} className="btn btn-primary btn-md">
+          <Link href={`/scan?building=${encodeURIComponent(scan.building_id)}&location=${encodeURIComponent(scan.location_tag)}`} className="btn btn-primary btn-md col-span-2">
             Scan again
           </Link>
         </div>
@@ -87,7 +84,7 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
       {scan.warnings.length > 0 && (
         <ul className="mt-5 space-y-2">
           {scan.warnings.map((w) => (
-            <li key={w.code} className="flex gap-3 rounded-2xl px-4 py-3 text-sm" style={{ background: "color-mix(in srgb, var(--risk-medium) 10%, white)" }}>
+            <li key={w.code} className="flex gap-3 rounded-2xl px-4 py-3 text-sm" style={{ background: "color-mix(in srgb, var(--risk-medium) 12%, transparent)" }}>
               <span className="mt-1.5 size-2 shrink-0 rounded-full bg-risk-medium" aria-hidden="true" />
               {w.message}
             </li>

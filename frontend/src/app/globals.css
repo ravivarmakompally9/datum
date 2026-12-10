@@ -1,18 +1,23 @@
 @import "tailwindcss";
 
+/* Lilac light theme (after the reference shot): lilac page, frosted white cards, electric violet accent,
+   deep plum ink. Risk levels keep their own colours. */
 :root {
-  --concrete: #f1f2ef;
-  --slab: #f6f7f5;
-  --paper: #ffffff;
-  --graphite: #14181b;
-  --steel: #5f686e;
-  --hairline: #e1e4e0;
-  --survey: #2b55d6;
-  --survey-tint: #e9effc;
-  --risk-low: #2f7d4a;
-  --risk-medium: #9a6b00;
-  --risk-high: #c4541a;
-  --risk-critical: #c1272d;
+  --concrete: #f5f1ff;      /* page: clear lilac */
+  --paper: #ffffff;         /* cards */
+  --slab: #f1ebff;          /* quiet fills inside cards */
+  --hairline: #e6ddfb;
+  --void: #16112b;          /* frames behind photos and step pictures */
+  --graphite: #1d1838;      /* ink */
+  --steel: #5d5778;         /* secondary text */
+  --survey: #6d3df2;        /* electric violet: primary buttons, links, highlights */
+  --survey-tint: #efe8ff;
+  --survey-deep: #5426d9;
+  --glow: #b79cff;          /* rim light */
+  --risk-low: #15803d;
+  --risk-medium: #b45309;
+  --risk-high: #c2410c;
+  --risk-critical: #c0262d;
 }
 
 @theme inline {
@@ -20,15 +25,18 @@
   --color-slab: var(--slab);
   --color-paper: var(--paper);
   --color-graphite: var(--graphite);
+  --color-void: var(--void);
   --color-steel: var(--steel);
   --color-hairline: var(--hairline);
   --color-survey: var(--survey);
   --color-survey-tint: var(--survey-tint);
+  --color-survey-deep: var(--survey-deep);
+  --color-glow: var(--glow);
   --color-risk-low: var(--risk-low);
   --color-risk-medium: var(--risk-medium);
   --color-risk-high: var(--risk-high);
   --color-risk-critical: var(--risk-critical);
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-onest), system-ui, sans-serif;
 }
 
 html {
@@ -38,30 +46,45 @@ html {
 }
 
 body {
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-family: var(--font-onest), system-ui, sans-serif;
   font-feature-settings: "tnum" 1, "lnum" 1;
   min-height: 100dvh;
 }
 
-/* Wide, heavy numerals for measurements: the instrument readout. */
+h1, h2, h3 { text-wrap: balance; }
+
+/* Measurements */
 .readout {
-  font-variation-settings: "wdth" 125;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: -0.035em;
   line-height: 0.95;
+  font-variant-numeric: tabular-nums;
 }
 
+/* Headings */
 .wide {
-  font-variation-settings: "wdth" 112;
+  font-weight: 600;
   letter-spacing: -0.025em;
 }
 
 @layer components {
-  /* Shared surfaces and actions, so every screen uses the same three shapes. */
   .surface {
     background: var(--paper);
     border: 1px solid var(--hairline);
     border-radius: 22px;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -28px rgb(76 40 170 / 0.35);
+  }
+  /* Frosted glass, for cards that sit over the lilac hero */
+  .glass {
+    background: rgb(255 255 255 / 0.62);
+    border: 1px solid rgb(255 255 255 / 0.85);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 20px 44px -26px rgb(76 40 170 / 0.45);
+  }
+  .tile {
+    background: var(--slab);
+    border-radius: 14px;
   }
 
   .btn {
@@ -69,20 +92,20 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 9999px;
-    font-weight: 600;
+    border-radius: 999px;
+    font-weight: 500;
     white-space: nowrap;
     transition: background-color 150ms, border-color 150ms, color 150ms;
   }
-  .btn-primary { background: var(--graphite); color: var(--paper); }
-  .btn-primary:hover { background: #2a3036; }
+  .btn-primary { background: var(--survey); color: #fff; }
+  .btn-primary:hover { background: var(--survey-deep); }
   .btn-secondary { background: var(--paper); border: 1px solid var(--hairline); color: var(--graphite); }
-  .btn-secondary:hover { border-color: #c5cac5; background: var(--slab); }
+  .btn-secondary:hover { border-color: var(--glow); background: var(--survey-tint); }
   .btn-ghost { color: var(--survey); }
   .btn-ghost:hover { background: var(--survey-tint); }
-  .btn-md { padding: 0.625rem 1.125rem; font-size: 0.9375rem; }
-  .btn-lg { padding: 0.875rem 1.5rem; font-size: 1rem; }
-  .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.875rem; }
+  .btn-md { padding: 0.625rem 1.15rem; font-size: 0.9375rem; }
+  .btn-lg { padding: 0.875rem 1.6rem; font-size: 1rem; }
+  .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.875rem; }
   .btn:disabled { opacity: 0.4; pointer-events: none; }
 }
 
@@ -98,8 +121,41 @@ body {
   }
 }
 
-
 @keyframes stage-progress {
   from { width: 0%; }
   to { width: 100%; }
+}
+
+/* One orchestrated entrance for the hero text */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise-2 { animation-delay: 90ms; }
+.rise-3 { animation-delay: 180ms; }
+.rise-4 { animation-delay: 270ms; }
+
+/* Home: two full-screen pages that snap into place. The header floats over the first one. */
+main:has(> .home-pages) {
+  max-width: none;
+  padding: 0;
+}
+body:has(.home-pages) .site-header {
+  position: absolute;
+  inset-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+}
+.home-page {
+  position: relative;
+  min-height: 100svh;
+  scroll-snap-align: start;
+}
+html:has(.home-pages) { scroll-snap-type: y proximity; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
