@@ -34,8 +34,8 @@ const EFFECTS: Effect[] = [
   // Crack: a groove across the wall that slowly opens and closes
   (x, y, t, out, k) => {
     const open = 1 + 0.18 * Math.sin(t * 0.55);
-    const d = (y - crackLine(x)) / (0.17 * open);
-    const depth = 0.1 * open * (0.55 + 0.45 * Math.cos(x * 0.45));
+    const d = (y - crackLine(x)) / (0.3 * open);
+    const depth = 0.14 * open * (0.55 + 0.45 * Math.cos(x * 0.45));
     out[k] = x;
     out[k + 1] = y;
     out[k + 2] =
@@ -47,29 +47,27 @@ const EFFECTS: Effect[] = [
   (x, y, t, out, k) => {
     out[k] = x;
     out[k + 1] = y;
-    out[k + 2] = 0.22 * Math.sin(x * 1.7 - t * 1.2) * (0.7 + 0.3 * Math.cos(y * 0.9)) + 0.08 * Math.sin(y * 2.3 + x * 0.6 + t * 0.8);
+    out[k + 2] = 0.28 * Math.sin(x * 1.7 - t * 1.2) * (0.7 + 0.3 * Math.cos(y * 0.9)) + 0.08 * Math.sin(y * 2.3 + x * 0.6 + t * 0.8);
   },
   // Twist: the wall turns along its length, a Möbius-like band
   (x, y, t, out, k) => {
     const a = 1.05 * Math.sin(x * 0.75 - t * 0.3);
     out[k] = x;
     out[k + 1] = y;
-    out[k + 2] = y * Math.sin(a) * 0.32 + 0.03 * Math.sin(x * 2 + t);
+    out[k + 2] = y * Math.sin(a) * 0.4 + 0.03 * Math.sin(x * 2 + t);
   },
   // Column: the wall bulges out like a column face, with flutes running up it
   (x, y, t, out, k) => {
     out[k] = x;
     out[k + 1] = y;
-    out[k + 2] = (-0.45 - 0.06 * Math.abs(Math.sin(x * 3.4 - t * 0.25))) * Math.exp(-y * y * 0.4) + 0.05 * Math.sin(x * 1.2 - t * 0.6);
+    out[k + 2] = (-0.55 - 0.06 * Math.abs(Math.sin(x * 3.4 - t * 0.25))) * Math.exp(-y * y * 0.4) + 0.05 * Math.sin(x * 1.2 - t * 0.6);
   },
 ];
 
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
-/** `children`: a reading pinned to the crack with a width gauge and leader line, shown while the crack effect is on. */
-export function CrackField({ className = "", children }: { className?: string; children?: React.ReactNode }) {
+export function CrackField({ className = "" }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const tag = useRef<HTMLDivElement>(null);
   const next = useRef(0); // bumped by a click
 
   useEffect(() => {
@@ -87,8 +85,6 @@ export function CrackField({ className = "", children }: { className?: string; c
     const scr = new Float32Array(n * 3); // screen x, y and depth
     const flat = new Float32Array(n * 3); // where each vertex would be on a flat wall, for density
     const quiet = new Float32Array(n); // 1 = full strength, lower near text
-    const crack = new Float32Array(U * 3); // the groove bottom, on screen
-    const cpt = new Float32Array(3);
     const tmp = new Float32Array(3);
     const buckets: number[][] = Array.from({ length: SHADES }, () => []);
     const gx = (i: number) => (i / (U - 1)) * 2 * XR - XR;
@@ -188,7 +184,6 @@ export function CrackField({ className = "", children }: { className?: string; c
         advance(now);
       }
       mix = ease(Math.min(1, (now - switchedAt) / MORPH_MS));
-      const crackWeight = (cur === 0 ? mix : 0) + (prev === 0 && mix < 1 ? 1 - mix : 0);
 
       pointer.x += (pointer.tx - pointer.x) * 0.018;
       pointer.y += (pointer.ty - pointer.y) * 0.018;
@@ -197,11 +192,11 @@ export function CrackField({ className = "", children }: { className?: string; c
       pointer.s += ((pointer.on && !reduced ? 1 : 0) - pointer.s) * 0.02;
 
       const phone = w < 640;
-      const ry = (reduced ? 0 : Math.sin(t * 0.12) * 0.07) + pointer.x * 0.04;
-      const rx = (phone ? -0.78 : -0.96) + pointer.y * 0.025;
+      const ry = (reduced ? 0 : Math.sin(t * 0.12) * 0.07) + pointer.x * 0.06;
+      const rx = (phone ? -0.78 : -0.86) + pointer.y * 0.035;
       const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
-      const scale = Math.max(w * 0.34, h * 0.5);
-      const ox = w / 2, oy = h * (phone ? 0.3 : 0.4); // the crack runs above the text
+      const scale = phone ? Math.max(w * 0.34, h * 0.5) : Math.max(w * 0.5, h * 0.75);
+      const ox = w / 2, oy = h * (phone ? 0.3 : 0.3); // the shape sits above the text
       const cam = 4.6;
       const reach = phone ? 160 : 300; // radius of the dip, px
       const project = (x: number, y: number, z: number, out: Float32Array, k: number) => {
@@ -219,7 +214,7 @@ export function CrackField({ className = "", children }: { className?: string; c
         for (const r of rects) {
           const dx = Math.max(r.left - px, 0, px - r.right);
           const dy = Math.max(r.top - py, 0, py - r.bottom);
-          const d = Math.min(1, Math.hypot(dx, dy) / (phone ? 90 : 190));
+          const d = Math.min(1, Math.hypot(dx, dy) / (phone ? 90 : 140));
           q = Math.min(q, d * d * (3 - 2 * d));
         }
         return q;
@@ -234,7 +229,7 @@ export function CrackField({ className = "", children }: { className?: string; c
             const d = Math.hypot(scr[k] - pointer.px, scr[k + 1] - pointer.py);
             if (d < reach) {
               const u = 1 - d / reach;
-              tgt[k + 2] += 0.07 * u * u * (3 - 2 * u) * pointer.s;
+              tgt[k + 2] += 0.1 * u * u * (3 - 2 * u) * pointer.s;
             }
           }
           for (let a = 0; a < 3; a++) {
@@ -249,16 +244,6 @@ export function CrackField({ className = "", children }: { className?: string; c
           quiet[v] = calm(scr[k], scr[k + 1]);
         }
 
-      // The groove bottom on screen (not drawn): it anchors the pinned reading.
-      if (crackWeight > 0.01)
-        for (let i = 0; i < U; i++) {
-          const x = gx(i), y = crackLine(x);
-          shapeAt(x, y, t, cpt, 0);
-          const j = Math.max(0, Math.min(V - 1, Math.round(((y + YR) / (2 * YR)) * (V - 1))));
-          const k = (j * U + i) * 3;
-          project(x + pos[k] - tgt[k], y + pos[k + 1] - tgt[k + 1], cpt[2] + pos[k + 2] - tgt[k + 2], crack, i * 3);
-        }
-
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx!.clearRect(0, 0, w, h);
       for (const b of buckets) b.length = 0;
@@ -270,14 +255,14 @@ export function CrackField({ className = "", children }: { className?: string; c
         const depthA = Math.max(0.06, Math.min(0.42, 0.3 - ((scr[a + 2] + scr[b + 2]) / 2) * 0.1));
         // Where the surface turns away, lines bunch up into a dark band; fade them by how squashed they are.
         const r = Math.hypot(scr[b] - scr[a], scr[b + 1] - scr[a + 1]) / (Math.hypot(flat[b] - flat[a], flat[b + 1] - flat[a + 1]) || 1);
-        const dens = Math.min(1, Math.max(0, r * 1.3 - 0.2));
+        const dens = Math.min(1, Math.max(0, (r - 0.35) / 0.5));
         const alpha = Math.min(MAX_ALPHA, depthA * q * dens);
         buckets[Math.min(SHADES - 1, Math.floor((alpha / MAX_ALPHA) * SHADES))].push(a, b);
       };
       for (let j = 0; j < V; j++) for (let i = 0; i < U - 1; i++) seg(j * U + i, j * U + i + 1);
       for (let i = 0; i < U; i++) for (let j = 0; j < V - 1; j++) seg(j * U + i, (j + 1) * U + i);
 
-      ctx!.lineWidth = 1;
+      ctx!.lineWidth = phone ? 1 : 1.15;
       buckets.forEach((list, s) => {
         if (!list.length) return;
         ctx!.strokeStyle = `rgba(109, 61, 242, ${(((s + 0.5) / SHADES) * MAX_ALPHA).toFixed(3)})`;
@@ -288,55 +273,6 @@ export function CrackField({ className = "", children }: { className?: string; c
         }
         ctx!.stroke();
       });
-
-      // The pinned reading: a width gauge across the crack, a leader line, and the tag above (or below).
-      const tagEl = tag.current;
-      if (tagEl) {
-        let best = -1, bestD = Infinity;
-        const want = w * (phone ? 0.64 : 0.76);
-        if (crackWeight > 0.01)
-          for (let i = 2; i < U - 2; i++) {
-            const d = Math.abs(crack[i * 3] - want);
-            if (d < bestD && crack[i * 3 + 1] > 90 && crack[i * 3 + 1] < h - 60) {
-              bestD = d;
-              best = i;
-            }
-          }
-        const show = best < 0 ? 0 : crackWeight * calm(crack[best * 3], crack[best * 3 + 1]);
-        tagEl.style.opacity = show.toFixed(3);
-        if (show > 0.01) {
-          const px = crack[best * 3], py = crack[best * 3 + 1];
-          const dx = crack[best * 3 + 3] - crack[best * 3 - 3], dy = crack[best * 3 + 4] - crack[best * 3 - 2];
-          const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len, ny = dx / len; // across the crack
-          const above = py - 150 > 70;
-          const lead = 58;
-          ctx!.strokeStyle = `rgba(29, 24, 56, ${(0.75 * show).toFixed(3)})`;
-          ctx!.lineWidth = 1.4;
-          ctx!.beginPath();
-          for (const side of [-1, 1]) {
-            const ex = px + nx * 9 * side, ey = py + ny * 9 * side;
-            ctx!.moveTo(ex - (dx / len) * 5, ey - (dy / len) * 5);
-            ctx!.lineTo(ex + (dx / len) * 5, ey + (dy / len) * 5);
-          }
-          ctx!.moveTo(px + nx * 9, py + ny * 9);
-          ctx!.lineTo(px - nx * 9, py - ny * 9);
-          ctx!.stroke();
-          ctx!.strokeStyle = `rgba(29, 24, 56, ${(0.35 * show).toFixed(3)})`;
-          ctx!.lineWidth = 1;
-          ctx!.beginPath();
-          ctx!.moveTo(px, py + (above ? -14 : 14));
-          ctx!.lineTo(px, py + (above ? -lead : lead));
-          ctx!.stroke();
-          ctx!.fillStyle = `rgba(109, 61, 242, ${show.toFixed(3)})`;
-          ctx!.beginPath();
-          ctx!.arc(px, py, 3.2, 0, Math.PI * 2);
-          ctx!.fill();
-          const tx = Math.max(12, Math.min(w - tagEl.offsetWidth - 12, px - tagEl.offsetWidth / 2));
-          const ty = above ? py - lead - tagEl.offsetHeight : py + lead;
-          tagEl.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
-        }
-      }
 
       if (visible && !document.hidden && !reduced) kick();
     }
@@ -365,11 +301,6 @@ export function CrackField({ className = "", children }: { className?: string; c
         onClick={() => (next.current += 1)}
         aria-hidden="true"
       />
-      {children && (
-        <div ref={tag} className="pointer-events-none absolute left-0 top-0 z-[5] opacity-0 will-change-transform">
-          {children}
-        </div>
-      )}
     </>
   );
 }
