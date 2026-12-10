@@ -177,7 +177,7 @@ export function NewScan() {
             {preview ? (
               <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={preview} alt="Your photo" className="max-h-[420px] w-full rounded-2xl bg-graphite object-contain" />
+                <img src={preview} alt="Your photo" className="max-h-[420px] w-full rounded-2xl bg-void object-contain" />
                 <button type="button" onClick={() => input.current?.click()} className="btn btn-secondary btn-sm mt-3">
                   Retake photo
                 </button>
@@ -238,7 +238,7 @@ export function NewScan() {
           </Panel>
 
           {error && (
-            <p role="alert" className="rounded-2xl px-4 py-3 text-sm font-semibold text-risk-critical" style={{ background: "color-mix(in srgb, var(--risk-critical) 9%, white)" }}>{error}</p>
+            <p role="alert" className="rounded-2xl px-4 py-3 text-sm font-semibold text-risk-critical" style={{ background: "color-mix(in srgb, var(--risk-critical) 14%, transparent)" }}>{error}</p>
           )}
 
           {/* On a phone this is a fixed action bar at the bottom, like a native app. */}
@@ -248,7 +248,7 @@ export function NewScan() {
               disabled={!canSubmit}
               className="btn btn-primary btn-lg w-full py-4 text-lg"
             >
-              {busy && <span className="size-4 animate-spin rounded-full border-2 border-paper/30 border-t-paper" aria-hidden="true" />}
+              {busy && <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />}
               {busy ? `${STAGES[stage]}…` : "Measure crack"}
             </button>
             {!file && <p className="mt-2 text-center text-sm text-steel">Add a photo to continue.</p>}
@@ -263,7 +263,7 @@ export function NewScan() {
 function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <h2 className="flex items-center gap-3 text-lg font-semibold">
-      <span className="readout grid size-7 place-items-center rounded-full bg-graphite text-sm text-paper">{n}</span>
+      <span className="readout grid size-7 place-items-center rounded-full bg-graphite text-sm text-white">{n}</span>
       {children}
     </h2>
   );

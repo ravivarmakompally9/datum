@@ -13,11 +13,11 @@ export function CrackImage({ scan, selected, onSelect }: {
   const label = Math.max(14, Math.round(Math.max(w, h) / 70));
 
   return (
-    <div className="relative overflow-hidden rounded-[14px] bg-graphite">
+    <div className="relative overflow-hidden rounded-xl bg-void">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={scan.image.rectified_url} alt="Photo of the wall, corrected to face-on" className="block h-auto w-full" />
       <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full" role="group" aria-label="Detected cracks">
-        <rect width={w} height={h} fill="rgba(13,18,22,0.28)" pointerEvents="none" />
+        <rect width={w} height={h} fill="rgba(12,19,34,0.32)" pointerEvents="none" />
         {scan.scale.reference_polygon && (
           <polygon
             points={scan.scale.reference_polygon.map((p) => p.join(",")).join(" ")}
@@ -56,8 +56,8 @@ export function CrackImage({ scan, selected, onSelect }: {
               <polygon
                 points={c.polygon.map((p) => p.join(",")).join(" ")}
                 pointerEvents="none"
-                fill={on ? "rgba(127,163,230,0.55)" : "rgba(127,163,230,0.3)"}
-                stroke={on ? "#ffffff" : "#9fbaf0"}
+                fill={on ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.18)"}
+                stroke={on ? "#ffffff" : "rgba(255,255,255,0.6)"}
                 strokeWidth={on ? stroke * 1.4 : stroke}
                 strokeLinejoin="round"
               />
@@ -65,8 +65,8 @@ export function CrackImage({ scan, selected, onSelect }: {
                 <circle cx={c.widest_point[0]} cy={c.widest_point[1]} r={stroke * 4} fill="none" stroke="#fff" strokeWidth={stroke} />
               )}
               <g transform={`translate(${anchor[0] + label * 0.6}, ${anchor[1] - label * 0.9})`} pointerEvents="none">
-                <rect x={0} y={-label} width={label * 1.6} height={label * 1.35} rx={label * 0.3} fill={on ? "#2350a8" : "#1d2328"} />
-                <text x={label * 0.8} y={-label * 0.08} fontSize={label} fontWeight={700} fill="#fff" textAnchor="middle">
+                <rect x={0} y={-label} width={label * 1.6} height={label * 1.35} rx={label * 0.3} fill={on ? "#ffffff" : "#0f141c"} />
+                <text x={label * 0.8} y={-label * 0.08} fontSize={label} fontWeight={600} fill={on ? "#0f141c" : "#fff"} textAnchor="middle">
                   {c.id}
                 </text>
               </g>

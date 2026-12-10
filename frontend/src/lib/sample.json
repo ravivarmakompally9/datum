@@ -1,10 +1,10 @@
 {
  "scan": {
-  "id": "scn_2f6cc1cf61",
+  "id": "scn_dfeaea60ac",
   "building_id": "sai-niwas-b",
   "location_tag": "stair-left-wall",
   "captured_at": "2026-11-20T10:30:00Z",
-  "created_at": "2026-12-10T06:16:25Z",
+  "created_at": "2026-12-10T08:59:03Z",
   "scale": {
    "source": "aruco",
    "px_per_mm": 7.995,
@@ -14,25 +14,25 @@
    "resolution_limit_mm": 0.5,
    "reference_polygon": [
     [
-     135.7,
-     135.6
+     135.6,
+     136.1
     ],
     [
      535.4,
-     135.6
+     136.1
     ],
     [
      535.4,
-     535.4
+     535.9
     ],
     [
-     135.7,
-     535.4
+     135.6,
+     535.9
     ]
    ]
   },
   "image": {
-   "width": 2016,
+   "width": 2019,
    "height": 673,
    "original_url": "",
    "rectified_url": "/sample/rectified.jpg",
@@ -42,505 +42,517 @@
   "cracks": [
    {
     "id": 1,
-    "width_max_mm": 3.65,
-    "width_median_mm": 3.62,
-    "length_mm": 59.29,
-    "width_max_px": 29.18,
-    "width_median_px": 28.93,
-    "length_px": 474.1,
+    "width_max_mm": 3.67,
+    "width_median_mm": 3.61,
+    "length_mm": 60.4,
+    "width_max_px": 29.34,
+    "width_median_px": 28.9,
+    "length_px": 482.9,
     "below_resolution": false,
     "width_category": 2,
     "category_label": "Slight",
     "confidence": 1.0,
     "polygon": [
      [
-      759.0,
-      345.0
+      1234.0,
+      222.0
      ],
      [
-      761.0,
-      351.0
+      1226.0,
+      215.0
      ],
      [
-      761.0,
-      358.0
+      1215.0,
+      214.0
      ],
      [
-      768.0,
-      364.0
+      1186.0,
+      228.0
      ],
      [
-      780.0,
-      365.0
+      1157.0,
+      238.0
      ],
      [
-      790.0,
-      362.0
+      1138.0,
+      250.0
      ],
      [
-      809.0,
-      351.0
+      1130.0,
+      252.0
      ],
      [
-      827.0,
-      343.0
-     ],
-     [
-      831.0,
-      343.0
-     ],
-     [
-      842.0,
-      339.0
-     ],
-     [
-      849.0,
-      339.0
-     ],
-     [
-      862.0,
-      335.0
-     ],
-     [
-      905.0,
-      333.0
-     ],
-     [
-      910.0,
-      331.0
-     ],
-     [
-      926.0,
-      333.0
-     ],
-     [
-      982.0,
-      333.0
-     ],
-     [
-      1012.0,
-      338.0
-     ],
-     [
-      1057.0,
-      353.0
-     ],
-     [
-      1074.0,
-      355.0
-     ],
-     [
-      1114.0,
-      371.0
-     ],
-     [
-      1144.0,
-      376.0
-     ],
-     [
-      1162.0,
-      377.0
-     ],
-     [
-      1176.0,
-      374.0
-     ],
-     [
-      1207.0,
-      373.0
-     ],
-     [
-      1221.0,
-      369.0
-     ],
-     [
-      1228.0,
-      369.0
-     ],
-     [
-      1245.0,
-      365.0
-     ],
-     [
-      1253.0,
-      361.0
-     ],
-     [
-      1257.0,
-      353.0
-     ],
-     [
-      1257.0,
-      344.0
-     ],
-     [
-      1255.0,
-      340.0
-     ],
-     [
-      1245.0,
-      334.0
-     ],
-     [
-      1237.0,
-      334.0
-     ],
-     [
-      1205.0,
-      342.0
-     ],
-     [
-      1174.0,
-      343.0
-     ],
-     [
-      1162.0,
-      346.0
-     ],
-     [
-      1154.0,
-      346.0
-     ],
-     [
-      1117.0,
-      339.0
+      1109.0,
+      263.0
      ],
      [
       1090.0,
-      327.0
+      267.0
      ],
      [
-      1046.0,
-      317.0
+      1079.0,
+      271.0
+     ],
+     [
+      1053.0,
+      289.0
      ],
      [
       1037.0,
-      311.0
-     ],
-     [
-      1031.0,
-      312.0
-     ],
-     [
-      1007.0,
-      305.0
-     ],
-     [
-      982.0,
-      302.0
-     ],
-     [
-      939.0,
-      302.0
-     ],
-     [
-      926.0,
-      300.0
-     ],
-     [
-      905.0,
-      300.0
-     ],
-     [
-      890.0,
-      302.0
-     ],
-     [
-      885.0,
-      301.0
-     ],
-     [
-      879.0,
       303.0
      ],
      [
-      848.0,
-      305.0
+      1007.0,
+      320.0
+     ],
+     [
+      976.0,
+      351.0
+     ],
+     [
+      967.0,
+      354.0
+     ],
+     [
+      947.0,
+      365.0
+     ],
+     [
+      942.0,
+      366.0
+     ],
+     [
+      928.0,
+      373.0
+     ],
+     [
+      920.0,
+      379.0
+     ],
+     [
+      892.0,
+      391.0
+     ],
+     [
+      847.0,
+      392.0
+     ],
+     [
+      842.0,
+      394.0
+     ],
+     [
+      826.0,
+      396.0
+     ],
+     [
+      803.0,
+      404.0
+     ],
+     [
+      792.0,
+      406.0
+     ],
+     [
+      779.0,
+      413.0
+     ],
+     [
+      776.0,
+      419.0
+     ],
+     [
+      777.0,
+      432.0
+     ],
+     [
+      786.0,
+      439.0
+     ],
+     [
+      796.0,
+      439.0
+     ],
+     [
+      820.0,
+      432.0
+     ],
+     [
+      830.0,
+      427.0
      ],
      [
       836.0,
-      309.0
+      427.0
      ],
      [
-      825.0,
-      310.0
+      849.0,
+      423.0
      ],
      [
-      810.0,
-      315.0
+      859.0,
+      422.0
      ],
      [
-      808.0,
-      314.0
+      885.0,
+      424.0
      ],
      [
-      805.0,
-      318.0
+      898.0,
+      422.0
      ],
      [
-      797.0,
-      321.0
+      915.0,
+      416.0
      ],
      [
-      791.0,
-      326.0
+      944.0,
+      400.0
      ],
      [
-      781.0,
-      331.0
+      989.0,
+      379.0
      ],
      [
-      773.0,
-      331.0
+      1005.0,
+      368.0
+     ],
+     [
+      1021.0,
+      349.0
+     ],
+     [
+      1044.0,
+      334.0
+     ],
+     [
+      1056.0,
+      328.0
+     ],
+     [
+      1069.0,
+      316.0
+     ],
+     [
+      1093.0,
+      299.0
+     ],
+     [
+      1120.0,
+      292.0
+     ],
+     [
+      1146.0,
+      279.0
+     ],
+     [
+      1150.0,
+      279.0
+     ],
+     [
+      1167.0,
+      268.0
+     ],
+     [
+      1186.0,
+      262.0
+     ],
+     [
+      1227.0,
+      243.0
+     ],
+     [
+      1234.0,
+      235.0
      ]
     ],
     "bbox": [
-     759,
-     300,
-     499,
-     78
+     776,
+     214,
+     460,
+     226
     ],
     "widest_point": [
-     1108.0,
-     351.0
+     975.0,
+     368.0
     ],
-    "pattern": "horizontal",
-    "pattern_note": "Horizontal cracks can come from sideways pressure on a wall or from bending. Show them to an engineer if they widen.",
-    "angle_deg": 5.0
+    "pattern": "diagonal",
+    "pattern_note": "Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
+    "angle_deg": 27.0
    },
    {
     "id": 2,
-    "width_max_mm": 0.65,
-    "width_median_mm": 0.63,
-    "length_mm": 58.65,
-    "width_max_px": 5.21,
-    "width_median_px": 5.03,
-    "length_px": 468.9,
+    "width_max_mm": 0.66,
+    "width_median_mm": 0.64,
+    "length_mm": 60.16,
+    "width_max_px": 5.3,
+    "width_median_px": 5.12,
+    "length_px": 481.0,
     "below_resolution": false,
     "width_category": 1,
     "category_label": "Very slight",
     "confidence": 1.0,
     "polygon": [
      [
-      1452.0,
-      284.0
+      1444.0,
+      357.0
      ],
      [
-      1452.0,
-      287.0
-     ],
-     [
-      1454.0,
-      289.0
-     ],
-     [
-      1472.0,
-      293.0
-     ],
-     [
-      1501.0,
-      291.0
-     ],
-     [
-      1518.0,
-      294.0
-     ],
-     [
-      1551.0,
-      293.0
-     ],
-     [
-      1558.0,
-      291.0
-     ],
-     [
-      1571.0,
-      291.0
-     ],
-     [
-      1600.0,
-      295.0
-     ],
-     [
-      1610.0,
-      298.0
-     ],
-     [
-      1626.0,
-      298.0
-     ],
-     [
-      1649.0,
-      305.0
-     ],
-     [
-      1680.0,
-      306.0
-     ],
-     [
-      1707.0,
-      314.0
-     ],
-     [
-      1715.0,
-      318.0
-     ],
-     [
-      1737.0,
-      334.0
-     ],
-     [
-      1766.0,
-      363.0
-     ],
-     [
-      1792.0,
-      392.0
-     ],
-     [
-      1805.0,
-      400.0
-     ],
-     [
-      1826.0,
-      417.0
-     ],
-     [
-      1832.0,
-      424.0
-     ],
-     [
-      1842.0,
-      431.0
-     ],
-     [
-      1860.0,
-      450.0
-     ],
-     [
-      1874.0,
-      460.0
-     ],
-     [
-      1878.0,
-      459.0
-     ],
-     [
-      1878.0,
-      455.0
-     ],
-     [
-      1866.0,
-      446.0
-     ],
-     [
-      1850.0,
-      429.0
-     ],
-     [
-      1839.0,
-      421.0
-     ],
-     [
-      1832.0,
-      413.0
-     ],
-     [
-      1815.0,
-      399.0
-     ],
-     [
-      1797.0,
-      387.0
-     ],
-     [
-      1775.0,
-      362.0
-     ],
-     [
-      1739.0,
-      326.0
-     ],
-     [
-      1711.0,
-      308.0
-     ],
-     [
-      1678.0,
-      299.0
-     ],
-     [
-      1649.0,
-      298.0
-     ],
-     [
-      1630.0,
-      292.0
-     ],
-     [
-      1611.0,
-      291.0
-     ],
-     [
-      1581.0,
-      285.0
-     ],
-     [
-      1562.0,
-      284.0
-     ],
-     [
-      1548.0,
-      287.0
-     ],
-     [
-      1511.0,
-      287.0
-     ],
-     [
-      1497.0,
-      284.0
-     ],
-     [
-      1482.0,
-      286.0
-     ],
-     [
-      1471.0,
-      286.0
+      1448.0,
+      360.0
      ],
      [
       1460.0,
-      283.0
+      358.0
+     ],
+     [
+      1469.0,
+      359.0
+     ],
+     [
+      1502.0,
+      367.0
+     ],
+     [
+      1524.0,
+      366.0
+     ],
+     [
+      1555.0,
+      356.0
+     ],
+     [
+      1568.0,
+      349.0
+     ],
+     [
+      1595.0,
+      340.0
+     ],
+     [
+      1598.0,
+      337.0
+     ],
+     [
+      1617.0,
+      329.0
+     ],
+     [
+      1642.0,
+      326.0
+     ],
+     [
+      1661.0,
+      320.0
+     ],
+     [
+      1681.0,
+      320.0
+     ],
+     [
+      1694.0,
+      323.0
+     ],
+     [
+      1701.0,
+      323.0
+     ],
+     [
+      1728.0,
+      332.0
+     ],
+     [
+      1744.0,
+      334.0
+     ],
+     [
+      1765.0,
+      340.0
+     ],
+     [
+      1775.0,
+      339.0
+     ],
+     [
+      1817.0,
+      341.0
+     ],
+     [
+      1832.0,
+      340.0
+     ],
+     [
+      1848.0,
+      335.0
+     ],
+     [
+      1867.0,
+      334.0
+     ],
+     [
+      1898.0,
+      326.0
+     ],
+     [
+      1905.0,
+      326.0
+     ],
+     [
+      1915.0,
+      323.0
+     ],
+     [
+      1919.0,
+      319.0
+     ],
+     [
+      1917.0,
+      316.0
+     ],
+     [
+      1912.0,
+      316.0
+     ],
+     [
+      1903.0,
+      319.0
+     ],
+     [
+      1889.0,
+      320.0
+     ],
+     [
+      1870.0,
+      326.0
+     ],
+     [
+      1846.0,
+      328.0
+     ],
+     [
+      1830.0,
+      333.0
+     ],
+     [
+      1803.0,
+      334.0
+     ],
+     [
+      1761.0,
+      332.0
+     ],
+     [
+      1746.0,
+      326.0
+     ],
+     [
+      1743.0,
+      327.0
+     ],
+     [
+      1730.0,
+      325.0
+     ],
+     [
+      1707.0,
+      317.0
+     ],
+     [
+      1694.0,
+      316.0
+     ],
+     [
+      1682.0,
+      313.0
+     ],
+     [
+      1660.0,
+      313.0
+     ],
+     [
+      1640.0,
+      319.0
+     ],
+     [
+      1627.0,
+      319.0
+     ],
+     [
+      1617.0,
+      321.0
+     ],
+     [
+      1599.0,
+      329.0
+     ],
+     [
+      1596.0,
+      329.0
+     ],
+     [
+      1579.0,
+      338.0
+     ],
+     [
+      1570.0,
+      340.0
+     ],
+     [
+      1543.0,
+      353.0
+     ],
+     [
+      1520.0,
+      359.0
+     ],
+     [
+      1498.0,
+      359.0
+     ],
+     [
+      1491.0,
+      356.0
+     ],
+     [
+      1463.0,
+      351.0
+     ],
+     [
+      1447.0,
+      352.0
+     ],
+     [
+      1444.0,
+      355.0
      ]
     ],
     "bbox": [
-     1452,
-     283,
-     427,
-     178
+     1444,
+     313,
+     476,
+     55
     ],
     "widest_point": [
-     1736.0,
-     329.0
+     1595.0,
+     334.0
     ],
-    "pattern": "diagonal",
-    "pattern_note": "Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
-    "angle_deg": 21.4
+    "pattern": "horizontal",
+    "pattern_note": "Horizontal cracks can come from sideways pressure on a wall or from bending. Show them to an engineer if they widen.",
+    "angle_deg": 4.0
    }
   ],
   "summary": {
    "crack_count": 2,
-   "max_width_mm": 3.65,
-   "total_length_mm": 117.9
+   "max_width_mm": 3.67,
+   "total_length_mm": 120.6
   },
   "growth": {
-   "previous_scan_id": "scn_826469b67f",
+   "previous_scan_id": "scn_bdafa3b9d4",
    "previous_captured_at": "2026-10-20T10:30:00Z",
    "days_since_previous": 31.0,
-   "previous_max_width_mm": 2.25,
-   "max_width_change_mm": 1.4,
-   "rate_mm_per_30d": 1.35,
+   "previous_max_width_mm": 2.24,
+   "max_width_change_mm": 1.43,
+   "rate_mm_per_30d": 1.38,
    "noise_floor_mm": 0.5,
    "significant": true
   },
@@ -549,21 +561,271 @@
    "width_category": 2,
    "category_label": "Slight",
    "reasons": [
-    "Widest crack 3.65 mm: category 2 (Slight).",
-    "Widest crack runs horizontal (relative to the marker). Horizontal cracks can come from sideways pressure on a wall or from bending. Show them to an engineer if they widen.",
-    "Widening fast: +1.35 mm per 30 days.",
+    "Widest crack 3.67 mm: category 2 (Slight).",
+    "Widest crack runs diagonal (relative to the marker). Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
+    "Widening fast: +1.38 mm per 30 days.",
     "Recommend inspection by a structural engineer."
    ],
    "disclaimer": "Automated triage from photo measurements, not a structural assessment. A licensed structural engineer must inspect before any decision about the building."
   },
   "warnings": [],
-  "processing_ms": 217,
-  "stages": []
+  "processing_ms": 218,
+  "stages": [
+   {
+    "key": "quality",
+    "title": "Check the photo",
+    "summary": "2016 x 672 photo. Focus is checked tile by tile: green tiles hold sharp detail (usually the marker and the crack). Brightness and glare are checked too. Good enough to measure.",
+    "status": "ok",
+    "duration_ms": 4.2,
+    "image_url": "/sample/stages/quality.jpg",
+    "metrics": [
+     {
+      "label": "Photo size",
+      "value": "2016 x 672"
+     },
+     {
+      "label": "Sharpness",
+      "value": "195 (good from 80)"
+     },
+     {
+      "label": "Brightness",
+      "value": "169 of 255"
+     },
+     {
+      "label": "Contrast",
+      "value": "54"
+     },
+     {
+      "label": "Washed-out pixels",
+      "value": "0.0%"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "marker",
+    "title": "Find the printed marker",
+    "summary": "Found the 50 mm marker by its black-and-white code. Its four corners are now known to a fraction of a pixel, which gives both the scale and the camera angle.",
+    "status": "ok",
+    "duration_ms": 11.9,
+    "image_url": "/sample/stages/marker.jpg",
+    "metrics": [
+     {
+      "label": "Marker size",
+      "value": "50 mm"
+     },
+     {
+      "label": "Detection confidence",
+      "value": "95%"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "rectify",
+    "title": "Straighten the photo and set the scale",
+    "summary": "The marker must be a perfect square, so the whole photo is warped until it is. The wall is now seen face-on, and every 8.0 pixels are 1 mm. The grid lines are 10 mm apart.",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "image_url": "/sample/stages/rectify.jpg",
+    "metrics": [
+     {
+      "label": "Scale",
+      "value": "8.00 px per mm"
+     },
+     {
+      "label": "Smallest measurable width",
+      "value": "0.50 mm"
+     },
+     {
+      "label": "Marker side in the photo",
+      "value": "400 px"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "darkness",
+    "title": "Map what is darker than the wall around it",
+    "summary": "Each pixel is compared with the wall within a 62 mm window. Bright means darker than its surroundings, which is what a crack looks like. Shadows and paint changes wider than the window cancel out.",
+    "status": "ok",
+    "duration_ms": 50.8,
+    "image_url": "/sample/stages/darkness.jpg",
+    "metrics": [
+     {
+      "label": "Comparison window",
+      "value": "62 mm"
+     },
+     {
+      "label": "Wall texture noise",
+      "value": "3.0 grey levels"
+     },
+     {
+      "label": "Strong-crack level",
+      "value": "25.8"
+     },
+     {
+      "label": "Weak-crack level",
+      "value": "16.9"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "candidates",
+    "title": "Pick candidate crack pixels",
+    "summary": "Pixels clearly darker than the wall's own texture (6 times its noise) start a candidate. Neighbours that are at least 3 times the noise join it, so a crack stays in one piece where it fades. That gives 2 candidate regions.",
+    "status": "ok",
+    "duration_ms": 14.6,
+    "image_url": "/sample/stages/candidates.jpg",
+    "metrics": [
+     {
+      "label": "Candidate regions",
+      "value": "2"
+     },
+     {
+      "label": "Share of the wall",
+      "value": "2.24%"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "filter",
+    "title": "Keep only crack-shaped regions",
+    "summary": "All 2 candidates are long, thin and uneven like a crack, so all are kept (blue). Specks, short marks, round stains and ruler-straight joints or edges would be rejected here, in orange.",
+    "status": "ok",
+    "duration_ms": 2.3,
+    "image_url": "/sample/stages/filter.jpg",
+    "metrics": [
+     {
+      "label": "Candidates",
+      "value": "2"
+     },
+     {
+      "label": "Cracks kept",
+      "value": "2"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "length",
+    "title": "Trace each crack's centre line",
+    "summary": "Each crack is thinned to a one-pixel centre line and small side branches are trimmed off. Length is measured along that line, with diagonal steps weighted correctly.",
+    "status": "ok",
+    "duration_ms": 0.0,
+    "image_url": "/sample/stages/length.jpg",
+    "metrics": [
+     {
+      "label": "Crack 1 length",
+      "value": "60 mm"
+     },
+     {
+      "label": "Crack 2 length",
+      "value": "60 mm"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "width",
+    "title": "Measure the width across the crack",
+    "summary": "At hundreds of points along each centre line, the darkness is sampled straight across the crack. The width is where that dip is at least half its depth, to a quarter of a pixel. The ticks are those readings; the circle marks the widest point (95th percentile, so one bad reading cannot inflate it).",
+    "status": "ok",
+    "duration_ms": 46.3,
+    "image_url": "/sample/stages/width.jpg",
+    "metrics": [
+     {
+      "label": "Width readings",
+      "value": "898"
+     },
+     {
+      "label": "Widest crack, widest point",
+      "value": "3.67 mm"
+     },
+     {
+      "label": "Widest crack, typical width",
+      "value": "3.61 mm"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "pattern",
+    "title": "Read the crack pattern",
+    "summary": "Engineers read direction as well as width. Directions are measured against the marker's edges. The widest crack runs diagonal: Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
+    "status": "ok",
+    "duration_ms": 6.1,
+    "image_url": "/sample/stages/pattern.jpg",
+    "metrics": [
+     {
+      "label": "Crack 1",
+      "value": "diagonal, 27\u00b0 off horizontal"
+     },
+     {
+      "label": "Crack 2",
+      "value": "horizontal, 4\u00b0 off horizontal"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "compare",
+    "title": "Compare with the last scan of this spot",
+    "summary": "The last scan here was 31 days ago, with a widest crack of 2.24 mm. Now it is 3.67 mm, a change of +1.43 mm. That is more than the 0.5 mm measurement noise, so it counts as real growth: 1.38 mm a month.",
+    "status": "warn",
+    "duration_ms": 0.1,
+    "image_url": null,
+    "metrics": [
+     {
+      "label": "Last scan",
+      "value": "2.24 mm, 31 days ago"
+     },
+     {
+      "label": "Now",
+      "value": "3.67 mm"
+     },
+     {
+      "label": "Change",
+      "value": "+1.43 mm"
+     },
+     {
+      "label": "Measurement noise",
+      "value": "\u00b10.5 mm"
+     },
+     {
+      "label": "Rate",
+      "value": "1.38 mm per 30 days"
+     }
+    ],
+    "details": null
+   },
+   {
+    "key": "risk",
+    "title": "Decide the risk",
+    "summary": "Critical risk. The width sets the damage category; real growth raises the level. The crack pattern is passed on to the engineer but never changes the level.",
+    "status": "warn",
+    "duration_ms": 0.0,
+    "image_url": null,
+    "metrics": [
+     {
+      "label": "Damage category",
+      "value": "2 (Slight)"
+     },
+     {
+      "label": "Risk level",
+      "value": "Critical"
+     }
+    ],
+    "details": null
+   }
+  ]
  },
  "history": [
   {
    "date": "2026-08-20T10:30:00Z",
-   "width": 0.84
+   "width": 0.85
   },
   {
    "date": "2026-09-20T10:30:00Z",
@@ -571,11 +833,11 @@
   },
   {
    "date": "2026-10-20T10:30:00Z",
-   "width": 2.25
+   "width": 2.24
   },
   {
    "date": "2026-11-20T10:30:00Z",
-   "width": 3.65
+   "width": 3.67
   }
  ]
 }

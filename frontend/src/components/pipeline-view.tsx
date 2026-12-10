@@ -107,7 +107,7 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
           <span>Next<span className="hidden sm:inline"> step</span></span>
         </button>
       ) : (
-        <Link href={resultHref} className="btn btn-md bg-survey text-paper hover:bg-[#2248bd]">
+        <Link href={resultHref} className="btn btn-md btn-primary">
           Result
         </Link>
       )}
@@ -246,7 +246,7 @@ function StageVisual({ stage, stages, scan }: { stage: Stage; stages: Stage[]; s
 
   return (
     <div
-      className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl bg-graphite"
+      className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl bg-void"
       style={{ maxHeight: "max(240px, calc(100vh - 350px))" }}
     >
       {/* Every step's picture is stacked and cross-faded, which also preloads them all. */}
@@ -298,7 +298,7 @@ function Thumb({ url, caption, value }: { url: string; caption: string; value: s
   return (
     <figure className="overflow-hidden rounded-2xl border border-hairline">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt={caption} className="aspect-[3/2] w-full bg-graphite object-contain" />
+      <img src={url} alt={caption} className="aspect-[3/2] w-full bg-void object-contain" />
       <figcaption className="flex flex-col px-3 py-2 text-sm sm:flex-row sm:justify-between sm:gap-2">
         <span className="text-steel">{caption}</span>
         <span className="font-semibold">{value}</span>

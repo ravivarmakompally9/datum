@@ -149,7 +149,7 @@ function Viewer({ frames, start, back, place }: { frames: Frame[]; start: number
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
-      <div className="relative overflow-hidden rounded-2xl bg-[#15191c]">
+      <div className="relative overflow-hidden rounded-2xl bg-void">
         <div ref={box} className="h-[clamp(300px,50vh,520px)] w-full lg:h-[clamp(480px,calc(100vh-14rem),720px)]" aria-label="3D view of the wall and crack. Drag to rotate, pinch or scroll to zoom." role="img" />
         {noGl && (
           <p className="absolute inset-0 grid place-items-center p-6 text-center text-white/80">
@@ -166,7 +166,7 @@ function Viewer({ frames, start, back, place }: { frames: Frame[]; start: number
         <div className="pointer-events-none absolute left-4 top-4 text-white">
           <p className="readout text-xl sm:text-2xl">{date(f.scan.captured_at)}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-white/75">
-            {f.scan.risk && <span className="pointer-events-auto rounded-full bg-white/95"><RiskTag level={f.scan.risk.level} size="sm" /></span>}
+            {f.scan.risk && <span className="pointer-events-auto rounded-full bg-white"><RiskTag level={f.scan.risk.level} size="sm" /></span>}
             <span>{f.scan.cracks.length} {f.scan.cracks.length === 1 ? "crack" : "cracks"}</span>
             {f.newCracks > 0 && <span className="rounded-full bg-[#d7263d] px-2 py-0.5 font-semibold text-white">{f.newCracks} new</span>}
           </div>
@@ -212,7 +212,7 @@ function Viewer({ frames, start, back, place }: { frames: Frame[]; start: number
               <span className="text-steel">Torch held flat to the wall</span>
             </span>
             <input type="range" min={0} max={360} value={light} onChange={(e) => setLight(+e.target.value)}
-              className="mt-3 w-full accent-[#2b55d6]" aria-label="Light direction" />
+              className="mt-3 w-full accent-[#0f141c]" aria-label="Light direction" />
           </label>
         </Panel>
 

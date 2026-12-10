@@ -18,52 +18,56 @@ export function SampleResult() {
   const widest = crack.id === 1;
   const level = scan.risk!.level;
 
+  const max = Math.max(...history.map((h) => h.width));
+
   return (
-    <figure className="surface overflow-hidden shadow-[0_24px_48px_-28px_rgba(20,24,27,0.35)]">
-      <figcaption className="flex items-center justify-between gap-3 px-5 pt-4 text-sm">
+    <figure className="surface flex h-full flex-col overflow-hidden">
+      <figcaption className="flex items-center justify-between gap-3 px-5 pt-5 text-sm sm:px-6">
         <span className="font-semibold">Sample result</span>
-        <span className="text-steel">Stair wall, 42-year-old building</span>
+        <span className="hidden text-steel sm:inline">Stair wall, 42-year-old building</span>
       </figcaption>
 
-      <div className="px-3 pt-3">
+      <div className="px-3 pt-4 sm:px-4">
         <CrackImage scan={scan} selected={crack.id} onSelect={setSelected} />
       </div>
 
-      <div className="space-y-6 p-5 sm:p-6">
+      <div className="flex flex-1 flex-col gap-6 p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm text-steel">{widest ? "Widest crack" : `Crack ${crack.id}`}</p>
-            <p className="readout mt-1 text-[3.25rem] sm:text-[4rem]">
+            <p className="readout mt-2 text-[3rem] sm:text-[3.75rem]">
               {crack.width_max_mm!.toFixed(2)}
-              <span className="ml-1.5 text-xl font-semibold text-steel" style={{ fontVariationSettings: '"wdth" 100' }}>mm</span>
+              <span className="ml-1.5 text-xl tracking-normal text-steel">mm</span>
             </p>
           </div>
-          <div className="flex flex-col items-start gap-1 sm:items-end">
+          <div className="flex flex-col items-start gap-1.5 sm:items-end">
             <RiskTag level={level} size="md" />
-            <span className="text-sm font-medium text-steel">{RISK_ACTION[level]}</span>
+            <span className="text-sm text-steel">{RISK_ACTION[level]}</span>
           </div>
         </div>
 
         <CrackGauge width={crack.width_max_mm!} previous={widest ? scan.growth?.previous_max_width_mm : null} />
 
-        <div>
-          <p className="text-sm text-steel">Same crack, scanned every month</p>
-          <ol className="mt-2.5 grid grid-cols-4 gap-2">
+        <div className="tile mt-auto p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-sm font-semibold">Same crack, every month</p>
+            <p className="whitespace-nowrap text-sm font-semibold text-risk-critical">+1 mm a month</p>
+          </div>
+          <ol className="mt-4 grid h-32 grid-cols-4 items-end gap-2.5">
             {history.map((h, i) => {
               const last = i === history.length - 1;
               return (
-                <li
-                  key={h.date}
-                  className={`rounded-xl px-3 py-2.5 ${last ? "text-risk-critical" : "bg-slab"}`}
-                  style={last ? { background: "color-mix(in srgb, var(--risk-critical) 10%, white)" } : undefined}
-                >
-                  <span className={`block text-xs ${last ? "" : "text-steel"}`}>{shortDate(h.date)}</span>
-                  <span className="readout block text-lg">{h.width.toFixed(2)}</span>
+                <li key={h.date} className="flex h-full flex-col justify-end">
+                  <span className="text-sm font-medium">{h.width.toFixed(2)}</span>
+                  <span
+                    className={`mt-1 block rounded-md ${last ? "bg-graphite" : "bg-[#c5cbd5]"}`}
+                    style={{ height: `${Math.max(8, (h.width / max) * 70)}%` }}
+                  />
+                  <span className="mt-1.5 text-xs text-steel">{shortDate(h.date)}</span>
                 </li>
               );
             })}
           </ol>
-          <p className="mt-3 text-sm font-semibold text-risk-critical">Widening about 1 mm a month: call a structural engineer.</p>
         </div>
       </div>
     </figure>

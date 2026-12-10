@@ -35,7 +35,7 @@ export function HistoryView({ params }: { params: Promise<{ id: string; tag: str
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           <Link
             href={`/buildings/${encodeURIComponent(building)}/locations/${encodeURIComponent(h.location_tag)}/3d`}
-            className="btn btn-md bg-graphite text-paper hover:bg-[#2a3035]"
+            className="btn btn-md btn-secondary"
           >
             {h.points.length > 1 ? "Replay in 3D" : "View in 3D"}
           </Link>
@@ -76,7 +76,7 @@ export function HistoryView({ params }: { params: Promise<{ id: string; tag: str
           <li key={p.scan_id}>
             <Link href={`/scans/${p.scan_id}`} className="block overflow-hidden surface !rounded-2xl hover:ring-2 hover:ring-survey">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.overlay_url} alt={`Scan from ${date(p.captured_at)}`} className="aspect-[3/2] w-full bg-graphite object-cover" loading="lazy" />
+              <img src={p.overlay_url} alt={`Scan from ${date(p.captured_at)}`} className="aspect-[3/2] w-full bg-void object-cover" loading="lazy" />
               <div className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
                 <span>{date(p.captured_at)}</span>
                 <span className="font-semibold">{mm(p.max_width_mm)}</span>
