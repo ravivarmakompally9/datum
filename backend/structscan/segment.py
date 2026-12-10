@@ -81,8 +81,14 @@ class ClassicalSegmenter:
             min_len_px = max(h, w) / 30
         kernel = int(np.clip(kernel, 15, max(h, w) // 3 | 1))
 
-        response = local_darkness(gray, kernel)
         valid = exclusion == 0
+        # The marker's white paper (and the border filled in by straightening) is far brighter
+        # than the wall. Left in, the closing would spread that brightness onto the wall beside
+        # it and make a thin strip there look dark. Treat excluded pixels as plain wall instead.
+        if valid.any() and not valid.all():
+            gray = gray.copy()
+            gray[~valid] = np.uint8(np.median(gray[valid]))
+        response = local_darkness(gray, kernel)
         values = response[valid] if valid.any() else response.ravel()
         med = float(np.median(values))
         noise = float(1.4826 * np.median(np.abs(values - med))) + 1e-3

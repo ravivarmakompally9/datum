@@ -1,9 +1,9 @@
 {
-  "id": "scn_4df7fc7e5c",
+  "id": "scn_4618bdddd4",
   "building_id": "shanti-kunj",
   "location_tag": "lobby-wall",
-  "captured_at": "2026-12-10T06:16:27Z",
-  "created_at": "2026-12-10T06:16:27Z",
+  "captured_at": "2026-12-10T06:28:52Z",
+  "created_at": "2026-12-10T06:28:52Z",
   "scale": {
     "source": "none",
     "px_per_mm": null,
@@ -16,10 +16,10 @@
   "image": {
     "width": 2016,
     "height": 672,
-    "original_url": "/files/scans/scn_4df7fc7e5c/original.jpg",
-    "rectified_url": "/files/scans/scn_4df7fc7e5c/rectified.jpg",
-    "overlay_url": "/files/scans/scn_4df7fc7e5c/overlay.jpg",
-    "mask_url": "/files/scans/scn_4df7fc7e5c/mask.png"
+    "original_url": "/files/scans/scn_4618bdddd4/original.jpg",
+    "rectified_url": "/files/scans/scn_4618bdddd4/rectified.jpg",
+    "overlay_url": "/files/scans/scn_4618bdddd4/overlay.jpg",
+    "mask_url": "/files/scans/scn_4618bdddd4/mask.png"
   },
   "cracks": [
     {
@@ -296,15 +296,15 @@
       "message": "No marker or coin found, so sizes are shown in pixels only. Place the printed marker next to the crack and scan again."
     }
   ],
-  "processing_ms": 130,
+  "processing_ms": 132,
   "stages": [
     {
       "key": "quality",
       "title": "Check the photo",
       "summary": "2016 x 672 photo. Focus is checked tile by tile: green tiles hold sharp detail (usually the marker and the crack). Brightness and glare are checked too. The photo is a little soft. A sharper photo gives a more exact width. The photo has very little contrast, so faint cracks may be missed.",
       "status": "warn",
-      "duration_ms": 4.2,
-      "image_url": "/files/scans/scn_4df7fc7e5c/stages/01-quality.jpg",
+      "duration_ms": 4.1,
+      "image_url": "/files/scans/scn_4618bdddd4/stages/01-quality.jpg",
       "metrics": [
         {
           "label": "Photo size",
@@ -339,8 +339,8 @@
       "title": "Find the printed marker",
       "summary": "No marker found, so sizes can only be given in pixels, not millimetres.",
       "status": "fail",
-      "duration_ms": 15.9,
-      "image_url": "/files/scans/scn_4df7fc7e5c/stages/02-marker.jpg",
+      "duration_ms": 15.8,
+      "image_url": "/files/scans/scn_4618bdddd4/stages/02-marker.jpg",
       "metrics": [],
       "details": null
     },
@@ -349,8 +349,8 @@
       "title": "Map what is darker than the wall around it",
       "summary": "Each pixel is compared with the wall within a 81 px window. Bright means darker than its surroundings, which is what a crack looks like. Shadows and paint changes wider than the window cancel out.",
       "status": "ok",
-      "duration_ms": 14.2,
-      "image_url": "/files/scans/scn_4df7fc7e5c/stages/03-darkness.jpg",
+      "duration_ms": 14.3,
+      "image_url": "/files/scans/scn_4618bdddd4/stages/03-darkness.jpg",
       "metrics": [
         {
           "label": "Comparison window",
@@ -376,8 +376,8 @@
       "title": "Pick candidate crack pixels",
       "summary": "Pixels clearly darker than the wall's own texture (6 times its noise) start a candidate. Neighbours that are at least 3 times the noise join it, so a crack stays in one piece where it fades. That gives 1 candidate regions.",
       "status": "ok",
-      "duration_ms": 14.6,
-      "image_url": "/files/scans/scn_4df7fc7e5c/stages/04-candidates.jpg",
+      "duration_ms": 14.7,
+      "image_url": "/files/scans/scn_4618bdddd4/stages/04-candidates.jpg",
       "metrics": [
         {
           "label": "Candidate regions",
@@ -393,10 +393,10 @@
     {
       "key": "filter",
       "title": "Keep only crack-shaped regions",
-      "summary": "Of 1 candidates, 1 is a crack (blue). The rest are rejected for a reason (orange): specks, short marks, round stains, ruler-straight joints and edges, or shapes with no dark line across them.",
+      "summary": "All 1 candidates are long, thin and uneven like a crack, so all are kept (blue). Specks, short marks, round stains and ruler-straight joints or edges would be rejected here, in orange.",
       "status": "ok",
-      "duration_ms": 1.8,
-      "image_url": "/files/scans/scn_4df7fc7e5c/stages/05-filter.jpg",
+      "duration_ms": 1.7,
+      "image_url": "/files/scans/scn_4618bdddd4/stages/05-filter.jpg",
       "metrics": [
         {
           "label": "Candidates",
@@ -417,7 +417,7 @@
       "summary": "Each crack is thinned to a one-pixel centre line and small side branches are trimmed off. Length is measured along that line, with diagonal steps weighted correctly.",
       "status": "ok",
       "duration_ms": 0.0,
-      "image_url": "/files/scans/scn_4df7fc7e5c/stages/06-length.jpg",
+      "image_url": "/files/scans/scn_4618bdddd4/stages/06-length.jpg",
       "metrics": [
         {
           "label": "Crack 1 length",
@@ -433,8 +433,8 @@
       "title": "Measure the width across the crack",
       "summary": "At hundreds of points along each centre line, the darkness is sampled straight across the crack. The width is where that dip is at least half its depth, to a quarter of a pixel. The ticks are those readings; the circle marks the widest point (95th percentile, so one bad reading cannot inflate it).",
       "status": "ok",
-      "duration_ms": 21.9,
-      "image_url": "/files/scans/scn_4df7fc7e5c/stages/07-width.jpg",
+      "duration_ms": 21.7,
+      "image_url": "/files/scans/scn_4618bdddd4/stages/07-width.jpg",
       "metrics": [
         {
           "label": "Width readings",
@@ -930,8 +930,8 @@
       "title": "Read the crack pattern",
       "summary": "Engineers read direction as well as width. Directions are measured against the marker's edges. The widest crack runs diagonal: Diagonal cracks, especially from the corners of doors and windows, are often linked to uneven settlement. Mention this to the engineer.",
       "status": "ok",
-      "duration_ms": 2.8,
-      "image_url": "/files/scans/scn_4df7fc7e5c/stages/08-pattern.jpg",
+      "duration_ms": 2.9,
+      "image_url": "/files/scans/scn_4618bdddd4/stages/08-pattern.jpg",
       "metrics": [
         {
           "label": "Crack 1",

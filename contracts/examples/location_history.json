@@ -3,40 +3,40 @@
   "location_tag": "stair-left-wall",
   "points": [
     {
-      "scan_id": "scn_0824ff6920",
+      "scan_id": "scn_c2419af71a",
       "captured_at": "2026-08-20T10:30:00Z",
       "max_width_mm": 0.84,
       "total_length_mm": 61.0,
       "crack_count": 1,
       "risk_level": "low",
-      "overlay_url": "/files/scans/scn_0824ff6920/overlay.jpg"
+      "overlay_url": "/files/scans/scn_c2419af71a/overlay.jpg"
     },
     {
-      "scan_id": "scn_18bb9f4e84",
+      "scan_id": "scn_c7cf67a1ec",
       "captured_at": "2026-09-20T10:30:00Z",
       "max_width_mm": 1.33,
-      "total_length_mm": 59.2,
+      "total_length_mm": 59.3,
       "crack_count": 1,
       "risk_level": "medium",
-      "overlay_url": "/files/scans/scn_18bb9f4e84/overlay.jpg"
+      "overlay_url": "/files/scans/scn_c7cf67a1ec/overlay.jpg"
     },
     {
-      "scan_id": "scn_826469b67f",
+      "scan_id": "scn_1fcd0ac98a",
       "captured_at": "2026-10-20T10:30:00Z",
       "max_width_mm": 2.25,
       "total_length_mm": 59.6,
       "crack_count": 1,
       "risk_level": "high",
-      "overlay_url": "/files/scans/scn_826469b67f/overlay.jpg"
+      "overlay_url": "/files/scans/scn_1fcd0ac98a/overlay.jpg"
     },
     {
-      "scan_id": "scn_2f6cc1cf61",
+      "scan_id": "scn_0e6778ad39",
       "captured_at": "2026-11-20T10:30:00Z",
       "max_width_mm": 3.65,
-      "total_length_mm": 117.9,
+      "total_length_mm": 118.1,
       "crack_count": 2,
       "risk_level": "critical",
-      "overlay_url": "/files/scans/scn_2f6cc1cf61/overlay.jpg"
+      "overlay_url": "/files/scans/scn_0e6778ad39/overlay.jpg"
     }
   ],
   "trend": {

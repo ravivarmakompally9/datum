@@ -1,8 +1,8 @@
 import type { WidthProfile } from "@/lib/api";
 
-const W = 640;
-const H = 230;
-const PAD = { l: 44, r: 20, t: 20, b: 44 };
+const W = 460;
+const H = 186;
+const PAD = { l: 16, r: 12, t: 24, b: 38 };
 
 /** The darkness sampled straight across the crack at its widest point, and the half-depth width read from it. */
 export function WidthProfileChart({ profile }: { profile: WidthProfile }) {
@@ -33,7 +33,7 @@ export function WidthProfileChart({ profile }: { profile: WidthProfile }) {
       {[left, right].map((v) => (
         <line key={v} x1={X(v)} x2={X(v)} y1={PAD.t} y2={H - PAD.b} stroke="var(--graphite)" strokeWidth={1.5} />
       ))}
-      <text x={(X(left) + X(right)) / 2} y={PAD.t + 14} textAnchor="middle" fontSize="17" fontWeight={700} fill="var(--graphite)">
+      <text x={(X(left) + X(right)) / 2} y={PAD.t - 6} textAnchor="middle" fontSize="17" fontWeight={700} fill="var(--graphite)">
         {width.toFixed(2)} {unit}
       </text>
       <line x1={PAD.l} x2={W - PAD.r} y1={H - PAD.b} y2={H - PAD.b} stroke="var(--graphite)" strokeOpacity={0.4} />
@@ -43,7 +43,7 @@ export function WidthProfileChart({ profile }: { profile: WidthProfile }) {
       <text x={(PAD.l + W - PAD.r) / 2} y={H - 6} textAnchor="middle" fontSize="14" fill="var(--steel)">
         Distance across the crack ({unit})
       </text>
-      <text x={14} y={PAD.t + 4} fontSize="14" fill="var(--steel)">Darker</text>
+      <text x={PAD.l} y={14} fontSize="14" fill="var(--steel)">Darker ↑</text>
     </svg>
   );
 }

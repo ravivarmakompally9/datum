@@ -202,9 +202,12 @@ def analyze(
         total = len(reasons) - 1
         trace.add(
             "filter", "Keep only crack-shaped regions",
-            f"Of {total} candidates, {len(cracks)} {'is a crack' if len(cracks) == 1 else 'are cracks'} (blue). "
-            "The rest are rejected for a reason (orange): specks, short marks, round stains, ruler-straight "
-            "joints and edges, or shapes with no dark line across them.",
+            (f"Of {total} candidates, {len(cracks)} {'is a crack' if len(cracks) == 1 else 'are cracks'} (blue). "
+             "The rest are rejected, each for a stated reason (orange): specks, short marks, round stains, "
+             "ruler-straight joints and edges, or shapes with no dark line across them."
+             if total > len(cracks) else
+             f"All {total} candidates are long, thin and uneven like a crack, so all are kept (blue). Specks, "
+             "short marks, round stains and ruler-straight joints or edges would be rejected here, in orange."),
             image=lambda: visual.draw_filter(scale.rectified, seg.candidates, reasons),
             metrics=[("Candidates", str(total)), ("Cracks kept", str(len(cracks)))]
                     + [(f"Rejected: {k}", str(v)) for k, v in sorted(counts.items(), key=lambda kv: -kv[1])],

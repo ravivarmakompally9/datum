@@ -82,153 +82,173 @@ export function PipelineView({ params }: { params: Promise<{ id: string }> }) {
 
   const stage = stages[index];
   const total = stages.reduce((n, s) => n + s.duration_ms, 0);
+  const stepMs = index === last ? STEP_MS + 1500 : STEP_MS;
+
+  const controls = (
+    <div className="flex items-center gap-2">
+      <button
+        onClick={() => { setPlaying(false); go(index - 1); }}
+        disabled={index === 0}
+        className="rounded-md border border-hairline bg-paper px-3 py-2 text-sm font-semibold hover:bg-slab disabled:opacity-40"
+      >
+        Previous
+      </button>
+      <button
+        onClick={() => { setPlaying((p) => !p); setTick((t) => t + 1); }}
+        className="w-[4.5rem] rounded-md border border-hairline bg-paper px-3 py-2 text-sm font-semibold hover:bg-slab"
+      >
+        {playing ? "Pause" : "Play"}
+      </button>
+      {index < last ? (
+        <button
+          onClick={() => { setPlaying(false); go(index + 1); }}
+          className="rounded-md bg-graphite px-4 py-2 text-sm font-semibold text-paper hover:bg-graphite/90"
+        >
+          Next<span className="hidden sm:inline"> step</span>
+        </button>
+      ) : (
+        <Link href={resultHref} className="rounded-md bg-survey px-4 py-2 text-sm font-semibold text-paper hover:bg-survey/90">
+          Result
+        </Link>
+      )}
+    </div>
+  );
 
   return (
-    <div>
-      <BackLink href={resultHref}>Result</BackLink>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="wide text-3xl font-bold tracking-tight sm:text-4xl">How this photo was measured</h1>
-          <p className="mt-1 text-steel">
-            {placeName(scan.location_tag)}, {date(scan.captured_at)}. Replaying the {stages.length} steps the server ran on
-            this photo, {Math.round(total)} ms of work in total.
+    <div className="-mt-2 sm:-mt-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h1 className="wide text-2xl font-bold tracking-tight sm:text-[1.7rem]">How this photo was measured</h1>
+          <p className="text-sm text-steel">
+            {placeName(scan.location_tag)}, {date(scan.captured_at)}. The {stages.length} steps the server ran on this
+            photo, {Math.round(total)} ms in total.
           </p>
         </div>
-        <Link href={resultHref} className="rounded-md border border-hairline bg-paper px-4 py-2 text-sm font-semibold hover:bg-slab">
-          Skip to result
-        </Link>
+        <div className="flex items-center gap-2">
+          <div className="hidden lg:block">{controls}</div>
+          <Link href={resultHref} className="rounded-md px-3 py-2 text-sm font-semibold text-survey hover:bg-survey-tint">
+            Skip to result
+          </Link>
+        </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
-        <ol className="hidden rounded-xl bg-paper p-2 shadow-[0_1px_0_var(--hairline)] lg:block" aria-label="Steps">
-          {stages.map((s, i) => {
-            const on = i === index;
-            const done = i < index;
-            return (
-              <li key={s.key}>
-                <button
-                  onClick={() => { setPlaying(false); go(i); }}
-                  aria-current={on ? "step" : undefined}
-                  className={`flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left ${on ? "bg-survey-tint" : "hover:bg-slab"}`}
-                >
-                  <span
-                    className={`readout mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs ${
-                      on ? "bg-survey text-paper" : done ? "bg-graphite text-paper" : "border border-hairline text-steel"
-                    }`}
-                  >
-                    {i + 1}
-                  </span>
-                  <span className="min-w-0">
-                    <span className={`block text-sm leading-snug ${on ? "font-semibold" : ""}`}>{s.title}</span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-steel">
-                      <span className={`size-1.5 rounded-full ${STATUS[s.status].dot}`} aria-hidden="true" />
-                      {duration(s, stages)}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        <section className="overflow-hidden rounded-xl bg-paper shadow-[0_1px_0_var(--hairline)]" aria-live="polite">
-          <div className="h-1 bg-slab">
-            {playing && (
-              <div
-                key={`${index}-${tick}`}
-                className="h-full bg-survey"
-                style={{ animation: `stage-progress ${index === last ? STEP_MS + 1500 : STEP_MS}ms linear forwards` }}
-              />
-            )}
-          </div>
-
-          <div className="p-5 sm:p-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-sm text-steel">
-                Step {index + 1} of {stages.length}
-              </p>
-              <p className={`flex items-center gap-1.5 text-sm ${STATUS[stage.status].text}`}>
-                <span className={`size-2 rounded-full ${STATUS[stage.status].dot}`} aria-hidden="true" />
-                {STATUS[stage.status].label}, {duration(stage, stages)}
-              </p>
-            </div>
-            <h2 className="wide mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{stage.title}</h2>
-
-            <div className="mt-4 grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:items-start">
-              <div>
-                <StageVisual stage={stage} stages={stages} scan={scan} />
-                {stage.key === "width" && !!stage.details?.profile && (
-                  <figure className="mt-3 rounded-lg border border-hairline p-3">
-                    <WidthProfileChart profile={stage.details.profile as WidthProfile} />
-                    <figcaption className="mt-1 text-sm text-steel">
-                      Darkness measured straight across the widest point. The width is read where the dip crosses half
-                      its depth.
-                    </figcaption>
-                  </figure>
-                )}
-              </div>
-              <div>
-                <p className="text-[1.02rem] leading-relaxed">{stage.summary}</p>
-                {stage.metrics.length > 0 && (
-                  <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 border-t border-hairline pt-4 text-sm">
-                    {stage.metrics.map((m) => (
-                      <div key={m.label}>
-                        <dt className="text-steel">{m.label}</dt>
-                        <dd className="font-semibold">{m.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 border-t border-hairline bg-slab px-4 py-3 sm:px-6">
-            <button
-              onClick={() => { setPlaying(false); go(index - 1); }}
-              disabled={index === 0}
-              className="rounded-md border border-hairline bg-paper px-3 py-2 text-sm font-semibold hover:bg-concrete disabled:opacity-40"
-            >
-              Previous
-            </button>
-            <div className="hidden gap-1.5 sm:flex lg:hidden" aria-hidden="true">
-              {stages.map((s, i) => (
-                <span key={s.key} className={`h-1.5 rounded-full ${i === index ? "w-4 bg-survey" : i < index ? "w-1.5 bg-graphite" : "w-1.5 bg-hairline"}`} />
-              ))}
-            </div>
-            <div className="flex gap-2">
+      <ol className="mt-4 grid grid-cols-11" aria-label="Steps">
+        {stages.map((s, i) => {
+          const on = i === index;
+          const done = i < index;
+          return (
+            <li key={s.key} className="relative">
+              {i > 0 && (
+                <span
+                  className={`absolute right-1/2 top-3 h-0.5 w-full -translate-y-1/2 ${i <= index ? "bg-graphite" : "bg-hairline"}`}
+                  aria-hidden="true"
+                />
+              )}
               <button
-                onClick={() => { setPlaying((p) => !p); setTick((t) => t + 1); }}
-                className="rounded-md border border-hairline bg-paper px-3 py-2 text-sm font-semibold hover:bg-concrete"
+                onClick={() => { setPlaying(false); go(i); }}
+                aria-current={on ? "step" : undefined}
+                aria-label={`Step ${i + 1}: ${s.title}`}
+                className="relative flex w-full flex-col items-center gap-1 rounded-md pb-1"
               >
-                {playing ? "Pause" : "Play"}
-              </button>
-              {index < last ? (
-                <button
-                  onClick={() => { setPlaying(false); go(index + 1); }}
-                  className="rounded-md bg-graphite px-4 py-2 text-sm font-semibold text-paper hover:bg-graphite/90"
+                <span
+                  className={`readout grid size-6 place-items-center rounded-full text-xs ${
+                    on
+                      ? "bg-survey text-paper ring-4 ring-survey-tint"
+                      : done
+                        ? "bg-graphite text-paper"
+                        : "border border-hairline bg-concrete text-steel"
+                  }`}
                 >
-                  Next<span className="hidden sm:inline"> step</span>
-                </button>
-              ) : (
-                <Link href={resultHref} className="rounded-md bg-survey px-4 py-2 text-sm font-semibold text-paper hover:bg-survey/90">
-                  Result
-                </Link>
+                  {i + 1}
+                </span>
+                <span className={`hidden text-center text-xs leading-tight md:block ${on ? "font-semibold text-graphite" : "text-steel"}`}>
+                  {SHORT[s.key] ?? s.key}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      <section className="mt-3 overflow-hidden rounded-xl bg-paper shadow-[0_1px_0_var(--hairline)]" aria-live="polite">
+        <div className="h-1 bg-slab">
+          {playing && (
+            <div
+              key={`${index}-${tick}`}
+              className="h-full bg-survey"
+              style={{ animation: `stage-progress ${stepMs}ms linear forwards` }}
+            />
+          )}
+        </div>
+
+        <div className="p-4 sm:p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="wide text-xl font-bold tracking-tight sm:text-2xl">
+              <span className="readout mr-2 text-steel">{index + 1}</span>
+              {stage.title}
+            </h2>
+            <p className={`flex items-center gap-1.5 text-sm ${STATUS[stage.status].text}`}>
+              <span className={`size-2 rounded-full ${STATUS[stage.status].dot}`} aria-hidden="true" />
+              {STATUS[stage.status].label}, {duration(stage, stages)}
+            </p>
+          </div>
+
+          <div className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+            <StageVisual stage={stage} stages={stages} scan={scan} />
+            <div>
+              <p className="leading-relaxed lg:text-[0.95rem]">{stage.summary}</p>
+              {stage.key === "width" && !!stage.details?.profile && (
+                <figure className="mt-3 rounded-lg border border-hairline px-2 pt-2">
+                  <WidthProfileChart profile={stage.details.profile as WidthProfile} />
+                  <figcaption className="sr-only">
+                    Darkness measured straight across the widest point. The width is read where the dip crosses half
+                    its depth.
+                  </figcaption>
+                </figure>
+              )}
+              {stage.metrics.length > 0 && (
+                <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 border-t border-hairline pt-3 text-sm">
+                  {stage.metrics.map((m) => (
+                    <div key={m.label}>
+                      <dt className="text-steel">{m.label}</dt>
+                      <dd className="font-semibold">{m.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+
+        <div className="flex justify-end border-t border-hairline bg-slab px-4 py-3 lg:hidden">{controls}</div>
+      </section>
     </div>
   );
 }
+
+const SHORT: Record<string, string> = {
+  quality: "Photo check",
+  marker: "Marker",
+  rectify: "Straighten",
+  darkness: "Darkness",
+  candidates: "Candidates",
+  filter: "Filter",
+  length: "Centre line",
+  width: "Width",
+  pattern: "Pattern",
+  compare: "Compare",
+  risk: "Risk",
+};
 
 function StageVisual({ stage, stages, scan }: { stage: Stage; stages: Stage[]; scan: Scan }) {
   if (stage.key === "compare") return <CompareVisual stage={stage} scan={scan} />;
   if (stage.key === "risk") return <RiskVisual stage={stage} />;
 
   return (
-    <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-graphite">
+    <div
+      className="relative aspect-[3/2] w-full overflow-hidden rounded-lg bg-graphite"
+      style={{ maxHeight: "max(240px, calc(100vh - 330px))" }}
+    >
       {/* Every step's picture is stacked and cross-faded, which also preloads them all. */}
       {stages.map((s) =>
         s.image_url ? (
