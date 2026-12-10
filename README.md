@@ -74,6 +74,23 @@ uneven light, lens blur and sensor noise; 5 random walls per scenario
 Results hold under phone-style JPEG compression down to quality 50 (tested). These are synthetic benchmarks. Validation on real walls against a crack-width gauge is next.
 At 8 px/mm (a phone about 30 cm from the wall) the smallest reliably measurable width is about 0.5 mm.
 
+## Crack detection on real photos
+
+The public [DeepCrack](https://github.com/yhlleo/DeepCrack) test set: 237 real photos of cracked concrete with
+hand-drawn crack outlines (Liu et al., 2019). The photos have no printed marker, so this checks that StructScan
+finds the crack on real surfaces, not its millimetre accuracy. A pixel counts as correct within 2 px of the outline
+(`uv run python -m tools.deepcrack_eval <folder>`; the dataset is not included in this repo).
+
+| Precision | Recall | F1 | Median F1 per photo | Crack found | Nothing found | Time per photo |
+|---|---|---|---|---|---|---|
+| 0.89 | 0.61 | 0.73 | 0.88 | 210 of 237 | 11 of 237 | 0.05 s |
+
+No trained model is involved. Almost everything StructScan marks is crack (precision 0.89). What it misses
+is mostly very wide, gaping cracks on rough stone, where the crack is a broad dark gap rather than a thin line;
+four of the five worst photos show the same crack. Thin and medium cracks, the ones monthly monitoring is for,
+are traced closely. A learned crack model behind the existing `Segmenter` interface is the planned fix for
+wide cracks (see roadmap).
+
 ## Quick start
 
 ```bash
