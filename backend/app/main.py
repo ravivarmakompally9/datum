@@ -226,6 +226,7 @@ async def create_scan(
             "width_category": cat[0] if cat else None, "category_label": cat[1] if cat else None,
             "confidence": c.confidence, "polygon": [[round(x, 1), round(y, 1)] for x, y in c.polygon],
             "bbox": [int(v) for v in c.bbox], "widest_point": c.widest_point,
+            "trace": _trace(c, a.px_per_mm),
             **_pattern_fields(a.patterns.get(c.id)),
         })
     if any(c["below_resolution"] for c in cracks):
@@ -395,6 +396,20 @@ def printable_marker(
     Image.fromarray(canvas).save(buf, format="PNG", dpi=(dpi, dpi))  # DPI tag so 100% print is true size
     return Response(content=buf.getvalue(), media_type="image/png",
                     headers={"Content-Disposition": f'inline; filename="structscan-marker-{size_mm:g}mm.png"'})
+
+
+TRACE_MAX_POINTS = 400
+
+
+def _trace(c, px_per_mm: float | None) -> list[list[float]] | None:
+    """Measured width readings along the crack's centre line, [[x_px, y_px, width_mm], ...] (rectified px).
+
+    Up to TRACE_MAX_POINTS evenly picked readings; used by the 3D view. None without a scale.
+    """
+    if not px_per_mm or not c.samples:
+        return None
+    step = max(1, -(-len(c.samples) // TRACE_MAX_POINTS))  # ceiling, so never more than the cap
+    return [[round(x, 1), round(y, 1), round(float(w) / px_per_mm, 3)] for x, y, w, _nx, _ny in c.samples[::step]]
 
 
 def _r(v: float | None, nd: int = 2) -> float | None:

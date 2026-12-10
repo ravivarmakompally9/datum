@@ -28,6 +28,7 @@ result explainable to an engineer, and it needs no training data to start.
 3. **Tracks over time**: scans are grouped by building and location (for example "stair-left-wall"); each new scan reports the change since the last one in mm per 30 days.
 4. **Triages risk**: combines the width category (BRE Digest 251 crack-damage scale, 0–5) with the growth rate. A small crack that is widening fast ranks above a large one that is stable. Growth only counts when it exceeds the measurement noise floor (at least 0.2 mm) over at least 7 days, so re-photographing an unchanged crack cannot raise a false alarm. Growth currently compares the widest crack per scan, so a new false detection could look like growth; automatic crack matching fixes this (see roadmap).
 5. **Is honest about its limits**: no marker means no mm values; cracks thinner than the photo can resolve are flagged; every result says it is triage, not a structural assessment.
+6. **Shows the crack in 3D over time**: `/buildings/{id}/locations/{tag}/3d` builds the wall at true scale from the scans, aligned on the marker. The crack is carved in from the detected outline and coloured by the measured width at each point (`trace` in `GET /scans/{id}`). A raking-light slider sweeps a low light across the wall, the way inspectors use a torch. Playing the visits widens the groove month by month, while a digital tell-tale (the two-plate crack gauge engineers fix across cracks) shows the opening since the first scan. Position and width are measured; the groove's depth is illustrative, because a single photo cannot measure depth.
 
 ## What happens to a photo
 
@@ -55,7 +56,7 @@ Every scan records each step the server runs, with a picture, the real numbers a
 | Crack segmentation (classical, no model weights needed) behind a pluggable `Segmenter` interface | A learned crack model (U-Net on Crack500/DeepCrack) and SAM refinement behind the same interface |
 | Sub-pixel width (FWHM across the crack), chain-code length | Automatic matching of the same crack across scans (today: user-chosen location tag) |
 | Growth tracking and risk triage by location and building | Report agent (vision-language model) that drafts the engineer's report and escalates to the ward office |
-| Mobile web app: guided phone capture, step-by-step replay of the measurement, measured result, crack history chart, priority list | Offline capture and Marathi/Hindi UI for society members |
+| Mobile web app: guided phone capture, step-by-step replay of the measurement, measured result, crack history chart, 3D time-lapse with a digital tell-tale, priority list | Offline capture and Marathi/Hindi UI for society members |
 | REST API, SQLite store, printable marker, demo data, tests | Ward-level risk map; spalling, exposed rebar and seepage detection |
 
 ## Measurement accuracy

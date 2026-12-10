@@ -32,12 +32,20 @@ export function HistoryView({ params }: { params: Promise<{ id: string; tag: str
           <h1 className="wide text-[2rem] font-bold sm:text-[2.5rem]">{placeName(h.location_tag)}</h1>
           <p className="text-steel">{h.points.length} scans over {Math.round(t.days_covered)} days</p>
         </div>
-        <Link
-          href={`/scan?building=${encodeURIComponent(building)}&location=${encodeURIComponent(h.location_tag)}`}
-          className="btn btn-primary btn-md"
-        >
-          Scan again
-        </Link>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <Link
+            href={`/buildings/${encodeURIComponent(building)}/locations/${encodeURIComponent(h.location_tag)}/3d`}
+            className="btn btn-md bg-graphite text-paper hover:bg-[#2a3035]"
+          >
+            {h.points.length > 1 ? "Replay in 3D" : "View in 3D"}
+          </Link>
+          <Link
+            href={`/scan?building=${encodeURIComponent(building)}&location=${encodeURIComponent(h.location_tag)}`}
+            className="btn btn-primary btn-md"
+          >
+            Scan again
+          </Link>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">

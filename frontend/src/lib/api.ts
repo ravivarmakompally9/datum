@@ -20,6 +20,8 @@ export interface Crack {
   polygon: [number, number][];
   bbox: [number, number, number, number];
   widest_point: [number, number] | null;
+  /** Width readings along the centre line: [x_px, y_px, width_mm] in rectified px. Null without a scale. */
+  trace?: [number, number, number][] | null;
   pattern?: "vertical" | "horizontal" | "diagonal" | "stepped" | null;
   pattern_note?: string | null;
   angle_deg?: number | null;

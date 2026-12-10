@@ -63,8 +63,16 @@ export function ScanView({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           {(scan.stages?.length ?? 0) > 0 && (
-            <Link href={`/scans/${scan.id}/pipeline`} className="btn btn-md col-span-2 bg-survey-tint text-survey hover:bg-[#dce6fb]">
+            <Link href={`/scans/${scan.id}/pipeline`} className={`btn btn-md bg-survey-tint text-survey hover:bg-[#dce6fb] ${measured && scan.cracks.length ? "" : "col-span-2"}`}>
               How it was measured
+            </Link>
+          )}
+          {measured && scan.cracks.length > 0 && (
+            <Link
+              href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}/3d?scan=${encodeURIComponent(scan.id)}`}
+              className={`btn btn-md bg-graphite text-paper hover:bg-[#2a3035] ${(scan.stages?.length ?? 0) > 0 ? "" : "col-span-2"}`}
+            >
+              View in 3D
             </Link>
           )}
           <Link href={`/buildings/${encodeURIComponent(scan.building_id)}/locations/${encodeURIComponent(scan.location_tag)}`} className="btn btn-secondary btn-md">

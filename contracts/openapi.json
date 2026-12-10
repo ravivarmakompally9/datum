@@ -824,6 +824,24 @@
             "title": "Widest Point",
             "description": "[x, y] where the max width was measured."
           },
+          "trace": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace",
+            "description": "Width readings along the centre line, [[x_px, y_px, width_mm], ...] in rectified px (up to 400). None when there is no scale."
+          },
           "pattern": {
             "anyOf": [
               {

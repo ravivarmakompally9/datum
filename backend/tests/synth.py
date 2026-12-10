@@ -76,18 +76,22 @@ def make_scene(
     with_marker: bool = True,
     tilt: float = 0.0,
     seed: int = 0,
+    layout_seed: int | None = None,
 ) -> Scene:
+    """``layout_seed`` fixes the wall texture and crack paths while ``seed`` varies the sensor noise:
+    the same wall re-photographed, e.g. one crack widening month by month."""
     rng = np.random.default_rng(seed)
+    layout = rng if layout_seed is None else np.random.default_rng(layout_seed)
     cell = int(crack_length_mm * px_per_mm * 1.4)
     cols = 3
     rows = int(np.ceil((len(widths_mm) + 1) / cols))
     W, H = cols * cell, rows * cell
-    img = _wall(W, H, rng)
+    img = _wall(W, H, layout)
 
     truth = []
     slots = [(r, c) for r in range(rows) for c in range(cols)][1:]  # slot 0 holds the marker
     for wmm, (r, c) in zip(widths_mm, slots):
-        pts = _path(cell, cell, crack_length_mm * px_per_mm, rng)
+        pts = _path(cell, cell, crack_length_mm * px_per_mm, layout)
         sub = img[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell]
         length_px = _render_crack(sub, pts, wmm * px_per_mm, darkness)
         cx, cy = pts.mean(axis=0)

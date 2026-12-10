@@ -57,6 +57,9 @@ class CrackOut(BaseModel):
     polygon: list[list[float]] = Field(description="Crack outline [[x, y], ...] in rectified px.")
     bbox: list[int] = Field(description="[x, y, width, height] in rectified px.")
     widest_point: list[float] | None = Field(description="[x, y] where the max width was measured.")
+    trace: list[list[float]] | None = Field(
+        default=None, description="Width readings along the centre line, [[x_px, y_px, width_mm], ...] in rectified px "
+                                  "(up to 400). None when there is no scale.")
     pattern: Literal["vertical", "horizontal", "diagonal", "stepped"] | None = Field(
         default=None, description="Direction the crack runs, relative to the marker's edges. Information only.")
     pattern_note: str | None = Field(default=None, description="What this pattern usually means, for the engineer.")

@@ -132,3 +132,13 @@ def test_full_size_phone_photo_is_saved(client):
                     files={"image": ("wall.jpg", buf.tobytes(), "image/jpeg")})
     assert r.status_code == 201, r.text
     assert r.json()["summary"]["max_width_mm"] > 0
+
+
+def test_crack_trace_matches_reported_width(client):
+    r = client.post("/scans", data={"building_id": "Sai Niwas B", "location_tag": "Trace check"},
+                    files={"image": ("wall.jpg", _jpeg([2.0], 5), "image/jpeg")})
+    assert r.status_code == 201, r.text
+    c = r.json()["cracks"][0]
+    assert c["trace"] and 20 <= len(c["trace"]) <= 400
+    widths = sorted(p[2] for p in c["trace"])
+    assert abs(widths[len(widths) // 2] - c["width_median_mm"]) < 0.15

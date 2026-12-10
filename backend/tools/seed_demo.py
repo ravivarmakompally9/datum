@@ -31,8 +31,8 @@ SERIES = [
 ]
 
 
-def jpeg(widths: list[float], seed: int, with_marker: bool = True) -> bytes:
-    img = make_scene(widths, px_per_mm=8, seed=seed, with_marker=with_marker).image
+def jpeg(widths: list[float], seed: int, with_marker: bool = True, layout_seed: int | None = None) -> bytes:
+    img = make_scene(widths, px_per_mm=8, seed=seed, with_marker=with_marker, layout_seed=layout_seed).image
     return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()
 
 
@@ -43,10 +43,11 @@ def seed(client: TestClient) -> dict[str, dict]:
         r = client.post("/buildings", json=b)
         assert r.status_code in (201, 409), r.text
     for n, (building, location, scans) in enumerate(SERIES):
+        # One wall and crack path per location, re-photographed each visit: only width and noise change.
         for k, (day, widths) in enumerate(scans):
             r = client.post("/scans", data={"building_id": building, "location_tag": location,
                                             "captured_at": f"{day}T10:30:00Z"},
-                            files={"image": ("scan.jpg", jpeg(widths, seed=n * 10 + k), "image/jpeg")})
+                            files={"image": ("scan.jpg", jpeg(widths, seed=n * 10 + k, layout_seed=n), "image/jpeg")})
             assert r.status_code == 201, r.text
             out[f"{building}/{location}/{k}"] = r.json()
     r = client.post("/scans", data={"building_id": "shanti-kunj", "location_tag": "lobby-wall"},
